@@ -1,10 +1,10 @@
-import { getDocument, GlobalWorkerOptions } from "/pdf.min.mjs";
-GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+import { getDocument, GlobalWorkerOptions } from "./pdf.min.mjs";
+GlobalWorkerOptions.workerSrc = "./pdf.worker.min.mjs";
 const $ = id => document.getElementById(id);
 let token = "", url, dirty = false, previous = "";
 const template = "\\documentclass{article}\n\\usepackage[T1]{fontenc}\n\\begin{document}\nHola, mundo.\n\\end{document}\n";
 async function api(path, data) {
-  const r = await fetch("/api/" + path, {method:data?"POST":"GET",headers:{"X-Studio-Key":token,"Content-Type":"application/json"},body:data?JSON.stringify(data):undefined});
+  const r = await fetch("./api/" + path, {method:data?"POST":"GET",headers:{"X-Studio-Key":token,"Content-Type":"application/json"},body:data?JSON.stringify(data):undefined});
   if(!r.ok) throw Error(await r.text());
   return r;
 }
