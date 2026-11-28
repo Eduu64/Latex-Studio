@@ -34,5 +34,7 @@ jobs:
           try: post("compile")
           except HTTPError as e: assert e.code==422
           else: raise AssertionError("Documento inválido aceptado")
+      - if: failure()
+        run: docker compose logs --tail=40
       - if: always()
         run: docker compose down -v

@@ -6,7 +6,6 @@ services:
       STUDIO_TOKEN: "${STUDIO_TOKEN:?Define una clave aleatoria de al menos 32 caracteres}"
     volumes: ["projects:/projects", "ipc:/ipc:ro"]
     depends_on: [compiler]
-    networks: [editor]
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -25,8 +24,6 @@ services:
     cpus: 0.75
     mem_limit: 192m
     restart: unless-stopped
-networks:
-  editor: {internal: true}
 volumes:
   projects: {}
   ipc: {}
