@@ -1,4 +1,4 @@
-name: Compilación aislada
+name: CompilaciÃ³n aislada
 on: [push, workflow_dispatch]
 permissions: {contents: read}
 jobs:
@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose up -d --build
-      - name: Comprobar autenticación, persistencia y PDF
+      - name: Comprobar autenticaciÃ³n, persistencia y PDF
         shell: python
         run: |
           import json, os, time, urllib.request as u
@@ -19,10 +19,10 @@ jobs:
           for _ in range(30):
               try:
                   if u.urlopen(base).status==200: break
-              except URLError: time.sleep(1)
+              except OSError: time.sleep(1)
           try: u.urlopen(base+"/api/projects")
           except HTTPError as e: assert e.code==401
-          else: raise AssertionError("Se esperaba autenticación")
+          else: raise AssertionError("Se esperaba autenticaciÃ³n")
           headers={"X-Studio-Key":os.environ["STUDIO_TOKEN"],"Content-Type":"application/json"}
           data={"name":"Prueba","source":r"\documentclass{article}\begin{document}Prueba\end{document}"}
           def post(path):
@@ -33,7 +33,7 @@ jobs:
           data["source"]=r"\notACommand"
           try: post("compile")
           except HTTPError as e: assert e.code==422
-          else: raise AssertionError("Documento inválido aceptado")
+          else: raise AssertionError("Documento invÃ¡lido aceptado")
       - if: failure()
         run: docker compose logs --tail=40
       - if: always()
