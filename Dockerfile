@@ -1,3 +1,6 @@
+FROM node:24-alpine AS pdf
+RUN npm install --prefix /vendor --ignore-scripts --omit=optional --no-audit --no-fund pdfjs-dist@6.5.438
+
 FROM python:3.13-slim-bookworm AS base
 RUN groupadd -g 10001 studio && useradd -u 10001 -g studio -M studio && install -d -o studio -g studio /projects /ipc
 WORKDIR /app
@@ -9,5 +12,6 @@ USER studio
 CMD ["python","worker.py"]
 FROM base AS editor
 COPY server.py index.html app.js style.css ./
+COPY --from=pdf /vendor/node_modules/pdfjs-dist/build/pdf.min.mjs /vendor/node_modules/pdfjs-dist/build/pdf.worker.min.mjs ./
 USER studio
 CMD ["python","server.py"]

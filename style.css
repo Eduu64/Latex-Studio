@@ -5,3 +5,6 @@ main{max-width:1480px}.workspace{display:grid;grid-template-columns:minmax(0,1fr
 .preview h2{font-size:1rem;margin:0 0 .5rem}.preview iframe{width:100%;height:48vh;border:0;background:#fff;border-radius:6px}
 .workspace textarea{height:50vh;resize:vertical;tab-size:2}.workspace label{align-content:start}
 @media(min-width:880px){.workspace{grid-template-columns:repeat(2,minmax(0,1fr))}.preview iframe{height:48vh}}
+
+.preview canvas{display:block;max-width:100%;width:auto;height:auto;max-height:65vh;margin:auto;background:white}
+.preview nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.6rem}
