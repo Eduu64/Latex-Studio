@@ -1,0 +1,32 @@
+services:
+  editor:
+    build: {context: ., target: editor}
+    ports: ["127.0.0.1:8840:8840"]
+    environment:
+      STUDIO_TOKEN: "${STUDIO_TOKEN:?Define una clave aleatoria de al menos 32 caracteres}"
+    volumes: ["projects:/projects", "ipc:/ipc:ro"]
+    depends_on: [compiler]
+    networks: [editor]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 24
+    mem_limit: 96m
+    restart: unless-stopped
+  compiler:
+    build: {context: ., target: worker}
+    network_mode: none
+    volumes: ["ipc:/ipc"]
+    tmpfs: ["/tmp:size=48m,mode=1777,noexec,nosuid,nodev"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 20
+    cpus: 0.75
+    mem_limit: 192m
+    restart: unless-stopped
+networks:
+  editor: {internal: true}
+volumes:
+  projects: {}
+  ipc: {}

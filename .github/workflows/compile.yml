@@ -1,0 +1,38 @@
+name: Compilación aislada
+on: [push, workflow_dispatch]
+permissions: {contents: read}
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      STUDIO_TOKEN: clave-de-pruebas-efimera-para-este-job-8840
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build
+      - name: Comprobar autenticación, persistencia y PDF
+        shell: python
+        run: |
+          import json, os, time, urllib.request as u
+          from urllib.error import HTTPError, URLError
+          base="http://127.0.0.1:8840"
+          for _ in range(30):
+              try:
+                  if u.urlopen(base).status==200: break
+              except URLError: time.sleep(1)
+          try: u.urlopen(base+"/api/projects")
+          except HTTPError as e: assert e.code==401
+          else: raise AssertionError("Se esperaba autenticación")
+          headers={"X-Studio-Key":os.environ["STUDIO_TOKEN"],"Content-Type":"application/json"}
+          data={"name":"Prueba","source":r"\documentclass{article}\begin{document}Prueba\end{document}"}
+          def post(path):
+              return u.urlopen(u.Request(base+"/api/"+path,headers=headers,data=json.dumps(data).encode())).read()
+          assert post("save")==b"Guardado"
+          assert post("open").decode()==data["source"]
+          assert post("compile").startswith(b"%PDF-")
+          data["source"]=r"\notACommand"
+          try: post("compile")
+          except HTTPError as e: assert e.code==422
+          else: raise AssertionError("Documento inválido aceptado")
+      - if: always()
+        run: docker compose down -v
