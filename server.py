@@ -14,7 +14,9 @@ db = sqlite3.connect("/projects/projects.db")
 db.execute("CREATE TABLE IF NOT EXISTS project(name TEXT PRIMARY KEY, source TEXT NOT NULL)")
 MAX_SOURCE = 256 * 1024
 assets = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
-          "/style.css": ("style.css", "text/css")}
+          "/style.css": ("style.css", "text/css"),
+          "/pdf.min.mjs": ("pdf.min.mjs", "text/javascript"),
+          "/pdf.worker.min.mjs": ("pdf.worker.min.mjs", "text/javascript")}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -31,7 +33,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+        self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
         self.end_headers()
         self.wfile.write(body)
 
