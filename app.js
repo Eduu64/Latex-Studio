@@ -10,7 +10,7 @@ async function list(){
   const names=await (await api("projects")).json();
   $("list").replaceChildren(new Option("Nuevo proyecto",""),...names.map(n=>new Option(n,n)));
 }
-function clearPdf(){if(url)URL.revokeObjectURL(url);url=null;$("pdf").hidden=true;}
+function clearPdf(){if(url)URL.revokeObjectURL(url);url=null;$("pdf").hidden=true;$("preview").removeAttribute("src");$("preview").hidden=true;$("preview-empty").hidden=false;}
 async function action(fn){
   const controls=[...document.querySelectorAll("button,input,select,textarea")];controls.forEach(c=>c.disabled=true);
   try{await fn();}catch(e){$("status").textContent=e.message;}finally{controls.forEach(c=>c.disabled=false);}
@@ -22,5 +22,18 @@ $("list").onchange=()=>action(async()=>{const n=$("list").value;if(dirty&&!confi
 const doc=()=>({name:$("name").value.trim(),source:$("source").value});
 $("save").onclick=()=>action(async()=>{const d=doc();if(previous!==d.name&&[...$("list").options].some(o=>o.value===d.name)&&!confirm("¿Reemplazar el proyecto existente?"))return;
  await api("save",d);await list();$("list").value=previous=d.name;dirty=false;$("status").textContent="Proyecto guardado.";});
-$("compile").onclick=()=>action(async()=>{clearPdf();$("status").textContent="Compilando…";const r=await api("compile",doc());url=URL.createObjectURL(await r.blob());$("pdf").href=url;$("pdf").download=$("name").value+".pdf";$("pdf").hidden=false;$("status").textContent="PDF listo.";});
+$("compile").onclick=()=>action(async()=>{clearPdf();$("status").textContent="Compilando…";const r=await api("compile",doc());url=URL.createObjectURL(await r.blob());$("pdf").href=url;$("pdf").download=$("name").value+".pdf";$("pdf").hidden=false;$("preview").src=url;$("preview").hidden=false;$("preview-empty").hidden=true;$("status").textContent="PDF listo.";});
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
+
+document.addEventListener("keydown", event => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter" &&
+      !$("editor").hidden && !$("compile").disabled) {
+    event.preventDefault();
+    $("compile").click();
+  }
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s" &&
+      !$("editor").hidden && !$("save").disabled) {
+    event.preventDefault();
+    $("save").click();
+  }
+});
