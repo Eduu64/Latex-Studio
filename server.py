@@ -1,4 +1,3 @@
-import hmac
 import json
 import os
 import re
@@ -7,9 +6,6 @@ import sqlite3
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-token = os.environ["STUDIO_TOKEN"].encode()
-if len(token) < 32:
-    raise SystemExit("STUDIO_TOKEN requiere al menos 32 bytes")
 db = sqlite3.connect("/projects/projects.db")
 db.execute("CREATE TABLE IF NOT EXISTS project(name TEXT PRIMARY KEY, source TEXT NOT NULL)")
 MAX_SOURCE = 256 * 1024
@@ -38,9 +34,9 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def authorized(self):
-        if hmac.compare_digest(token, self.headers.get("X-Studio-Key", "").encode()):
+        if self.headers.get("X-Studio-Request") == "1" and self.headers.get("Sec-Fetch-Site") not in ("cross-site", "same-site"):
             return True
-        self.reply(401, "Comprueba la clave de acceso.")
+        self.reply(403, "Petición externa rechazada.")
         return False
 
     def do_GET(self):
@@ -56,6 +52,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.authorized():
             return
+        if self.headers.get_content_type() != 'application/json':
+            return self.reply(415, 'Se requiere JSON')
         try:
             size = int(self.headers.get("Content-Length", "0"))
             if not 0 < size <= 2 * MAX_SOURCE:

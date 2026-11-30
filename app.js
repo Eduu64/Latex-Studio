@@ -1,10 +1,10 @@
 import { getDocument, GlobalWorkerOptions } from "./pdf.min.mjs";
 GlobalWorkerOptions.workerSrc = "./pdf.worker.min.mjs";
 const $ = id => document.getElementById(id);
-let token = "", url, dirty = false, previous = "";
+let url, dirty = false, previous = "";
 const template = "\\documentclass{article}\n\\usepackage[T1]{fontenc}\n\\begin{document}\nHola, mundo.\n\\end{document}\n";
 async function api(path, data) {
-  const r = await fetch("./api/" + path, {method:data?"POST":"GET",headers:{"X-Studio-Key":token,"Content-Type":"application/json"},body:data?JSON.stringify(data):undefined});
+  const r = await fetch("./api/" + path, {method:data?"POST":"GET",headers:{"X-Studio-Request":"1","Content-Type":"application/json"},body:data?JSON.stringify(data):undefined});
   if(!r.ok) throw Error(await r.text());
   return r;
 }
@@ -41,10 +41,25 @@ async function action(fn){
   const controls=[...document.querySelectorAll("button,input,select,textarea")];controls.forEach(c=>c.disabled=true);
   try{await fn();}catch(e){$("status").textContent=e.message;}finally{controls.forEach(c=>c.disabled=false);}
 }
-$("login").onsubmit=e=>{e.preventDefault();action(async()=>{token=$("key").value;await list();$("key").value="";$("login").hidden=true;$("editor").hidden=false;$("source").value=template;$("status").textContent="";$("name").focus();});};
+$("source").value=template;
+action(async()=>{await list();});
+$("new-project").onclick=()=>action(async()=>{
+ if(dirty&&!confirm("¿Descartar los cambios sin guardar?"))return;
+ $("list").value=previous="";$("name").value="";$("source").value=template;dirty=false;clearPdf();$("name").focus();updateStats();
+});
+function updateStats(){
+ const s=$("source").value;
+ $("stats").textContent=s.split("\n").length+" líneas · "+s.length+" caracteres";
+}
+$("source").addEventListener("input",updateStats);
+updateStats();
+$("source").addEventListener("keydown",e=>{
+ if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();const t=e.target;t.setRangeText("  ",t.selectionStart,t.selectionEnd,"end");t.dispatchEvent(new Event("input",{bubbles:true}));}
+ if(e.key==="Escape")$("name").focus();
+});
 $("editor").oninput=e=>{if(e.target!==$("list")){dirty=true;clearPdf();}};
 $("list").onchange=()=>action(async()=>{const n=$("list").value;if(dirty&&!confirm("¿Descartar los cambios sin guardar?")){$("list").value=previous;return;}
- const src=n?await (await api("open",{name:n})).text():template;$("name").value=n;$("source").value=src;previous=n;dirty=false;clearPdf();$("status").textContent="";});
+ const src=n?await (await api("open",{name:n})).text():template;$("name").value=n;$("source").value=src;previous=n;dirty=false;updateStats();clearPdf();$("status").textContent="";});
 const doc=()=>({name:$("name").value.trim(),source:$("source").value});
 $("save").onclick=()=>action(async()=>{const d=doc();if(previous!==d.name&&[...$("list").options].some(o=>o.value===d.name)&&!confirm("¿Reemplazar el proyecto existente?"))return;
  await api("save",d);await list();$("list").value=previous=d.name;dirty=false;$("status").textContent="Proyecto guardado.";});

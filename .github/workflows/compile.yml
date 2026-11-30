@@ -1,39 +1,40 @@
-name: CompilaciÃ³n aislada
+name: Compilación aislada
 on: [push, workflow_dispatch]
 permissions: {contents: read}
 jobs:
   pdf:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      STUDIO_TOKEN: clave-de-pruebas-efimera-para-este-job-8840
     steps:
       - uses: actions/checkout@v4
+      - run: docker network create --internal homelab_latex
       - run: docker compose up -d --build
-      - name: Comprobar autenticaciÃ³n, persistencia y PDF
-        shell: python
+      - name: Comprobar API, persistencia y PDF
         run: |
-          import json, os, time, urllib.request as u
-          from urllib.error import HTTPError, URLError
+          docker compose exec -T editor python - <<'PY'
+          import json, time, urllib.request as u
+          from urllib.error import HTTPError
           base="http://127.0.0.1:8840"
           for _ in range(30):
               try:
                   if u.urlopen(base).status==200: break
               except OSError: time.sleep(1)
-          try: u.urlopen(base+"/api/projects")
-          except HTTPError as e: assert e.code==401
-          else: raise AssertionError("Se esperaba autenticaciÃ³n")
-          headers={"X-Studio-Key":os.environ["STUDIO_TOKEN"],"Content-Type":"application/json"}
+          headers={"X-Studio-Request":"1","Content-Type":"application/json"}
           data={"name":"Prueba","source":r"\documentclass{article}\begin{document}Prueba\end{document}"}
-          def post(path):
-              return u.urlopen(u.Request(base+"/api/"+path,headers=headers,data=json.dumps(data).encode())).read()
+          def post(path, h=headers):
+              return u.urlopen(u.Request(base+"/api/"+path,headers=h,data=json.dumps(data).encode())).read()
+          assert json.loads(u.urlopen(u.Request(base+"/api/projects",headers=headers)).read())==[]
+          try: post("save", {"Content-Type":"application/json"})
+          except HTTPError as e: assert e.code==403
+          else: raise AssertionError("Petición sin cabecera aceptada")
           assert post("save")==b"Guardado"
           assert post("open").decode()==data["source"]
           assert post("compile").startswith(b"%PDF-")
           data["source"]=r"\notACommand"
           try: post("compile")
           except HTTPError as e: assert e.code==422
-          else: raise AssertionError("Documento invÃ¡lido aceptado")
+          else: raise AssertionError("Documento inválido aceptado")
+          PY
       - if: failure()
         run: docker compose logs --tail=40
       - if: always()
