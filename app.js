@@ -11,6 +11,7 @@ async function api(path, data) {
 async function list(){
   const names=await (await api("projects")).json();
   $("list").replaceChildren(new Option("Nuevo proyecto",""),...names.map(n=>new Option(n,n)));
+  $("project-links").replaceChildren(...names.map(n=>{const b=document.createElement("button");b.type="button";b.className="secondary project-link";b.textContent=n;b.onclick=()=>{$("list").value=n;$("list").dispatchEvent(new Event("change"));};return b;}));
 }
 let pdfTask, pdf, pageNumber = 1;
 function clearPdf(){
