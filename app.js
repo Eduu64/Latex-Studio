@@ -1,5 +1,3 @@
-import { getDocument, GlobalWorkerOptions } from "./pdf.min.mjs";
-GlobalWorkerOptions.workerSrc = "./pdf.worker.min.mjs";
 const $ = id => document.getElementById(id);
 let url, dirty = false, previous = "";
 const template = "\\documentclass{article}\n\\usepackage[T1]{fontenc}\n\\begin{document}\nHola, mundo.\n\\end{document}\n";
@@ -66,11 +64,18 @@ $("save").onclick=()=>action(async()=>{const d=doc();if(previous!==d.name&&[...$
  await api("save",d);await list();$("list").value=previous=d.name;dirty=false;$("status").textContent="Proyecto guardado.";});
 $("compile").onclick=()=>action(async()=>{clearPdf();$("status").textContent="Compilando…";const r=await api("compile",doc());const blob=await r.blob();url=URL.createObjectURL(blob);$("pdf").href=url;$("pdf").download=$("name").value+".pdf";$("pdf").hidden=false;$("status").textContent="PDF listo.";
  try {
+  const { getDocument, GlobalWorkerOptions } = await import("./pdf.min.mjs");
+  GlobalWorkerOptions.workerSrc = "./pdf.worker.min.mjs";
   pdfTask=getDocument({data:await blob.arrayBuffer(),isEvalSupported:false,useWasm:false,useSystemFonts:true});
   pdf=await pdfTask.promise;
   pageNumber=1;
   await renderPreview();
- } catch { $("status").textContent="PDF listo para descargar. Vista previa no disponible."; }});
+ } catch {
+  void pdfTask?.destroy().catch(()=>{});
+  pdfTask=pdf=null;
+  $("preview").width=0;
+  $("status").textContent="PDF listo para descargar. Vista previa no disponible.";
+ }});
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
 
 document.addEventListener("keydown", event => {
