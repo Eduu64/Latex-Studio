@@ -9,6 +9,7 @@ from pathlib import Path
 db = sqlite3.connect("/projects/projects.db")
 db.execute("CREATE TABLE IF NOT EXISTS project(name TEXT PRIMARY KEY, source TEXT NOT NULL)")
 MAX_SOURCE = 256 * 1024
+cacheable_assets = {"/style.css", "/app.js", "/pdf.min.mjs", "/pdf.worker.min.mjs"}
 assets = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/style.css": ("style.css", "text/css"),
           "/pdf.min.mjs": ("pdf.min.mjs", "text/javascript"),
@@ -26,7 +27,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", mime + ("; charset=utf-8" if mime.startswith("text/") else ""))
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        cache_control = "private, max-age=300" if status == 200 and self.path in cacheable_assets else "no-store"
+        self.send_header("Cache-Control", cache_control)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
