@@ -1,9 +1,9 @@
 services:
   editor:
     build: {context: ., target: editor}
-    ports: ["127.0.0.1:8840:8840"]
-    environment:
-      STUDIO_TOKEN: "${STUDIO_TOKEN:?Define una clave aleatoria de al menos 32 caracteres}"
+    networks:
+      lan:
+        aliases: [latex-studio]
     volumes: ["projects:/projects", "ipc:/ipc:ro"]
     depends_on: [compiler]
     read_only: true
@@ -27,3 +27,8 @@ services:
 volumes:
   projects: {}
   ipc: {}
+
+networks:
+  lan:
+    external: true
+    name: homelab_latex
