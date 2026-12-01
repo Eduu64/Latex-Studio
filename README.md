@@ -1,9 +1,17 @@
 # LaTeX Studio
 
-Editor de proyectos LaTeX para la LAN de confianza, sin contraseña. El editor solo se conecta a la red interna homelab_latex; Nginx de Homelab publica el puerto 8840. El compilador sigue sin red, sin acceso a los proyectos y con límites de recursos. No redirijas el puerto en el router. Cualquier dispositivo autorizado de la LAN puede leer y editar proyectos. HTTP no cifra el tráfico.
+Editor web de proyectos LaTeX para una LAN de confianza.
 
 ## Instalación
 
-Desde Homelab actualizado ejecuta `sh networks.sh`. Después, en Latex-Studio, ejecuta `docker compose up -d --build` conservando el nombre de proyecto Compose y los volúmenes existentes. Finalmente ejecuta `sh install.sh` en Homelab. Abre http://192.168.1.94:8840/ (ajusta la IP si corresponde). Ya no se necesita STUDIO_TOKEN.
+1. Ejecuta `sh networks.sh` desde [Homelab](https://github.com/Eduu64/Homelab).
+2. Desde LaTeX Studio, ejecuta `docker compose up -d --build`. Si ya lo tenías instalado, conserva el nombre del proyecto Compose y sus volúmenes.
+3. En Homelab, ejecuta `sh install.sh` y abre `http://IP_LAN_DEL_SERVIDOR:8840/`.
 
-Para copias de seguridad, detén el editor antes de copiar el volumen projects. Para fuentes de terceros considera una máquina virtual dedicada.
+## Acceso y aislamiento
+
+El editor se conecta a la red interna `homelab_latex`. Nginx de Homelab es el frontal del puerto 8840 y aplica el filtro de la LAN. Cualquier dispositivo admitido puede leer y editar los proyectos, ya que el editor no pide contraseña. El despliegue actual usa HTTP. Para una red compartida, añade autenticación y HTTPS en el acceso al editor.
+
+El compilador se ejecuta en un contenedor separado, sin red, sin montar el volumen de proyectos y con límites de CPU, memoria y procesos. Comparte con el editor el volumen de intercambio `ipc` para compilar. El aislamiento del compilador reduce el alcance de una compilación y sigue siendo prudente usar un entorno dedicado para documentos de terceros que no sean de confianza.
+
+Los proyectos viven en el volumen `projects`. Detén el editor antes de copiarlo y comprueba la recuperación de una copia antes de cualquier migración.
