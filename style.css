@@ -2,3 +2,28 @@
 :root{--bg:#0b111c;--panel:#151e2c;--line:#35445a;--accent:#65e1cf}.pane{border-radius:12px}.mast{border-bottom:1px solid var(--line);padding-bottom:18px}.paper{background:#0b111c}.preview canvas{box-shadow:0 6px 24px #0005}.toolbar{background:var(--panel);padding:14px;border:1px solid var(--line);border-radius:12px}textarea{background:#0e1624}@media(min-width:1100px){.workspace{grid-template-columns:1.05fr 1fr}.pane{padding:16px}textarea{height:66vh}}
 
 .project-rail{display:grid;gap:10px;align-content:start;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:12px}.project-rail h2{font-size:1rem;margin:0}.project-rail label{font-size:.8rem;color:var(--muted)}#project-links{display:grid;gap:6px;max-height:50vh;overflow:auto}.project-link{text-align:left;overflow-wrap:anywhere}#status{padding:12px;background:var(--panel);border-radius:8px}@media(min-width:1100px){#editor{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;align-items:start}.project-rail{grid-column:1;grid-row:1/span 2;min-height:72vh;margin:0}.toolbar{grid-column:2;margin:0}.workspace{grid-column:2;min-width:0}.pane{min-width:0}}@media(max-width:1099px){#project-links{display:none}}
+
+:root { --bg: #14131a; --panel: #211f2a; --line: #585266; --text: #f5eff9; --muted: #c4b8ce; --accent: #e7c2fa; }
+.mast { margin-bottom: clamp(1rem, 3vw, 2rem); }
+h1 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(2.15rem, 5vw, 4rem); }
+.local { border: 1px solid var(--line); padding: .3rem .7rem; border-radius: 100px; }
+.pane-head { padding-inline: .35rem; }
+.pane { background: var(--panel); }
+textarea { background: #17151e; caret-color: var(--accent); }
+textarea::placeholder, input::placeholder { color: var(--muted); }
+.paper { background: #302939; }
+.preview canvas { box-shadow: 0 10px 24px #14101980; }
+button, .pane-head a { color: #251433; }
+.secondary { color: var(--text); }
+button:not(:disabled):hover, .pane-head a:hover { background: #f4d9ff; }
+.secondary:not(:disabled):hover { background: #3b3048; }
+.skip-link { position: fixed; top: .75rem; left: .75rem; z-index: 3; color: #251433; }
+.skip-link:not(:focus) { clip-path: inset(50%); }
+::selection { background: var(--accent); color: #251433; }
+@media (min-width: 1100px) { .workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 480px) { .toolbar button { flex: 1 1 9rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  button, .pane-head a { transition: background-color 160ms ease-out, border-color 160ms ease-out; }
+  .preview canvas:not([hidden]) { animation: proof-ready 220ms ease-out; }
+  @keyframes proof-ready { from { opacity: .65; } to { opacity: 1; } }
+}
