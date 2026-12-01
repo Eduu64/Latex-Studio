@@ -27,3 +27,5 @@ button:not(:disabled):hover, .pane-head a:hover { background: #f4d9ff; }
   .preview canvas:not([hidden]) { animation: proof-ready 220ms ease-out; }
   @keyframes proof-ready { from { opacity: .65; } to { opacity: 1; } }
 }
+
+.ui-icon { display: inline-block; flex: none; inline-size: 1.15em; block-size: 1.15em; vertical-align: -.2em; }
