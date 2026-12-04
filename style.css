@@ -65,6 +65,7 @@ button:not(:disabled):hover,.pane-head a:hover{background:#512546}
 .secondary:not(:disabled):hover{background:#f0e2e9;color:var(--text)}
 .mast ::selection,::selection{background:#ebcfe0;color:#361e31}
 @media(min-width:1100px){
+  .project-rail{align-self:stretch;min-height:0}
   .workspace{align-items:stretch}
   .pane{display:flex;flex-direction:column}
   .paper{flex:1}
