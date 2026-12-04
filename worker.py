@@ -39,7 +39,13 @@ class Compile(socketserver.StreamRequestHandler):
                 self.wfile.write(b"P" + result)
             except (OSError, subprocess.SubprocessError):
                 log = root / "main.log"
-                detail = log.read_bytes()[-3000:] if log.exists() else b"Tiempo o recursos agotados."
+                try:
+                    with log.open("rb") as stream:
+                        size = stream.seek(0, os.SEEK_END)
+                        stream.seek(max(0, size - 3000))
+                        detail = stream.read(3000)
+                except OSError:
+                    detail = b"Tiempo o recursos agotados."
                 self.wfile.write(b"E" + detail)
 
 
