@@ -50,3 +50,22 @@ button:not(:disabled):hover, .pane-head a:hover { background: #f4d9ff; }
   #status{order:2}
   .workspace{order:3}
 }
+
+/* Entorno de composición claro. El papel conserva el blanco del PDF. */
+:root{color-scheme:light;--bg:#f4eff0;--panel:#fffaf8;--line:#c8b7c1;--text:#2e202c;--muted:#66515f;--accent:#673358;--on-accent:#fff8fc}
+.mast{margin-bottom:1rem;background:#3c2338;color:#fff4fb;border:0;border-radius:12px;padding:1rem clamp(1rem,3vw,2rem)}
+.mast h1{font-size:clamp(1.8rem,4vw,2.85rem)}
+.local{color:#f3dbe9;border-color:#967288}
+.project-rail,.toolbar,.pane{background:var(--panel)}
+textarea{background:#fffcfa;color:var(--text);border-color:var(--line)}
+.paper{background:#ebe1e6;border:1px solid var(--line)}
+.preview canvas{box-shadow:0 .35rem 1.3rem #32142924}
+button,.pane-head a,.skip-link{color:var(--on-accent)}
+button:not(:disabled):hover,.pane-head a:hover{background:#512546}
+.secondary:not(:disabled):hover{background:#f0e2e9;color:var(--text)}
+.mast ::selection,::selection{background:#ebcfe0;color:#361e31}
+@media(min-width:1100px){
+  .workspace{align-items:stretch}
+  .pane{display:flex;flex-direction:column}
+  .paper{flex:1}
+}
