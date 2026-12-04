@@ -29,3 +29,24 @@ button:not(:disabled):hover, .pane-head a:hover { background: #f4d9ff; }
 }
 
 .ui-icon { display: inline-block; flex: none; inline-size: 1.15em; block-size: 1.15em; vertical-align: -.2em; }
+
+#status{min-inline-size:0;margin:0;padding:0;background:transparent}
+#status:empty{display:block}
+#status:not(:empty){padding:.75rem 1rem;background:var(--panel);border:1px solid var(--line)}
+.pane-head label,.pane-head h2{font-size:1.1rem}
+.toolbar input,.project-rail select{min-block-size:44px}
+.toolbar label{min-inline-size:0}
+.preview nav>button{flex:1 1 auto}
+.toolbar kbd{white-space:nowrap}
+@media(max-width:36rem){.toolbar kbd{display:none}}
+@media(min-width:1100px){
+  #status{grid-column:2;grid-row:2}
+  .workspace{grid-row:3}
+  .project-rail{grid-row:1/span 3}
+}
+@media(max-width:1099px){
+  #editor{display:flex;flex-direction:column;gap:.75rem}
+  #editor>*{margin:0}
+  #status{order:2}
+  .workspace{order:3}
+}
