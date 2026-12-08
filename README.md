@@ -25,7 +25,7 @@ Los proyectos viven en el volumen `projects`. Detén el editor antes de copiarlo
 - **Borrador local**: lo que no has guardado se conserva en el navegador y se recupera al volver a abrir la página.
 - **Menú «Más»**: descargar el `.tex`, abrir un `.tex` del equipo y eliminar el proyecto.
 
-El compilador incluye `texlive-latex-recommended`, `texlive-fonts-recommended`, `texlive-pictures` (TikZ, pgfplots), `texlive-lang-spanish` y `lmodern`.
+El compilador incluye `texlive-latex-recommended`, `texlive-fonts-recommended`, `texlive-pictures` (TikZ, pgfplots), `texlive-latex-extra` (enumitem, tcolorbox, multirow…), `texlive-science` (siunitx, algorithm2e…), `texlive-lang-spanish` y `lmodern`.
 
 ## Seguridad del compilador
 
@@ -34,3 +34,7 @@ El compilador incluye `texlive-latex-recommended`, `texlive-fonts-recommended`, 
 - Solo se hace una segunda pasada si LaTeX la pide (referencias, índice), lo que ahorra CPU en la mayoría de documentos.
 - El editor atiende varias peticiones a la vez con un tope de hilos, así que una compilación lenta no bloquea abrir o guardar.
 - La CI comprueba que `\input{/etc/passwd}`, `\input{../..}` y `\input|"orden"` fallan.
+
+### Añadir más paquetes
+
+Edita la línea `apt-get install` del `Dockerfile` (etapa `worker`) con el paquete de Debian que contiene lo que necesitas (por ejemplo `texlive-fonts-extra` o `texlive-bibtex-extra`) y vuelve a ejecutar `docker compose up -d --build`. Para saber en qué paquete está un `.sty`, busca su nombre en https://packages.debian.org/ («Buscar el contenido de los paquetes»). Los paquetes ocupan disco, no RAM: el compilador solo carga lo que usa cada documento.

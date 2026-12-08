@@ -7,7 +7,7 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1
 FROM base AS worker
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      texlive-latex-base texlive-latex-recommended texlive-fonts-recommended texlive-lang-spanish texlive-pictures lmodern && rm -rf /var/lib/apt/lists/*
+      texlive-latex-base texlive-latex-recommended texlive-fonts-recommended texlive-lang-spanish texlive-pictures texlive-latex-extra texlive-science lmodern && rm -rf /var/lib/apt/lists/*
 COPY --chmod=644 worker.py .
 USER studio
 CMD ["python","worker.py"]

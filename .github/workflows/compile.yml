@@ -45,6 +45,11 @@ jobs:
           beamer=r"""\documentclass{beamer}\usepackage[spanish]{babel}\usepackage[T1]{fontenc}\usepackage{lmodern}\usetheme{Madrid}
           \begin{document}\begin{frame}{Hola}\begin{itemize}\item<2-> Uno\end{itemize}\end{frame}\end{document}"""
           assert compile_only(beamer).startswith(b"%PDF-")
+          extra=r"""\documentclass{article}\usepackage[T1]{fontenc}\usepackage{mathtools,booktabs,enumitem,tcolorbox,siunitx,pgfplots,xcolor,graphicx,multicol,float,hyperref}
+          \pgfplotsset{compat=1.18}\begin{document}\begin{enumerate}[label=\alph*)]\item \qty{3}{\meter}\end{enumerate}
+          \begin{tcolorbox}Caja\end{tcolorbox}\begin{tikzpicture}\begin{axis}\addplot{x^2};\end{axis}\end{tikzpicture}
+          \begin{tabular}{cc}\toprule a & b\\\bottomrule\end{tabular}\end{document}"""
+          assert compile_only(extra).startswith(b"%PDF-")
           # Seguridad: sin lectura de rutas absolutas ni ejecución de órdenes.
           for evil in (r"\documentclass{article}\begin{document}\input{/etc/passwd}\end{document}",
                        r"\documentclass{article}\begin{document}\input{../../etc/passwd}\end{document}",
