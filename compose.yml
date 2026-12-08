@@ -6,6 +6,7 @@ services:
         aliases: [latex-studio]
     volumes: ["projects:/projects", "ipc:/ipc:ro"]
     depends_on: [compiler]
+    init: true
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -15,6 +16,8 @@ services:
   compiler:
     build: {context: ., target: worker}
     network_mode: none
+    # tini recoge los procesos huérfanos (mktextfm, mf…) que deja una compilación cortada.
+    init: true
     volumes: ["ipc:/ipc"]
     tmpfs: ["/tmp:size=48m,mode=1777,noexec,nosuid,nodev"]
     read_only: true

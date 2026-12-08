@@ -70,3 +70,38 @@ button:not(:disabled):hover,.pane-head a:hover{background:#512546}
   .pane{display:flex;flex-direction:column}
   .paper{flex:1}
 }
+
+/* Mejoras: menú, fragmentos, errores y vista previa con zoom. */
+.toolbar{position:relative}
+.more{position:relative}
+.more summary{list-style:none;min-height:44px;display:flex;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-weight:600}
+.more summary::-webkit-details-marker{display:none}
+.more[open] summary{background:#f0e2e9}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;display:grid;gap:6px;min-width:15rem;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 .6rem 1.6rem #32142933}
+.menu>*{text-align:left;width:100%}
+.file{display:block;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:6px;font-weight:600;cursor:pointer}
+.file input{position:absolute;inline-size:1px;block-size:1px;opacity:0}
+.file:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+.danger{background:#fff;color:#9b1c31;border-color:#d9a3ad}
+.danger:not(:disabled):hover{background:#fbe9ec;color:#7a1124}
+#save.unsaved::after{content:"";display:inline-block;inline-size:.5rem;block-size:.5rem;margin-left:.45rem;border-radius:50%;background:#c2410c;vertical-align:.1em}
+.snippets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.chip{min-height:34px;padding:4px 10px;font:600 .8rem/1 ui-monospace,SFMono-Regular,Consolas,monospace}
+#stats.over{color:#9b1c31;font-weight:700}
+.badge{display:inline-block;margin-left:.5rem;padding:.1rem .55rem;border-radius:100px;background:#fdf0d5;color:#7a4b00;border:1px solid #e8c77d;font:600 .72rem/1.5 system-ui;vertical-align:.2em}
+.paper{display:block;overflow:auto;text-align:center;max-height:80vh}
+.paper p{margin:20vh auto}
+.preview canvas{display:inline-block;max-width:none;height:auto;vertical-align:top}
+#preview-nav{display:flex;gap:8px;flex-wrap:wrap}
+#preview-nav #zoom-in,#preview-nav #zoom-out{flex:0 0 44px;padding:0}
+#status-box{min-inline-size:0}
+#status{margin:0}
+#errors{margin:.5rem 0 0;padding:0;list-style:none;display:grid;gap:6px}
+#errors li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;background:#fbeef1;border:1px solid #e6bcc5;border-radius:8px}
+#errors button{min-height:36px;padding:4px 10px}
+#log-box{margin-top:.5rem}
+#log-box summary{cursor:pointer;color:var(--muted);font-size:.85rem}
+#log{max-height:16rem;overflow:auto;padding:.75rem;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+#project-count{margin:0}
+@media(min-width:1100px){#status-box{grid-column:2;grid-row:2}}
+@media(max-width:1099px){#status-box{order:2}#filter{display:none}}

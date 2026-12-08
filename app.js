@@ -1,100 +1,433 @@
 const $ = id => document.getElementById(id);
-let url, dirty = false, previous = "";
-const template = "\\documentclass{article}\n\\usepackage[T1]{fontenc}\n\\begin{document}\nHola, mundo.\n\\end{document}\n";
+const MAX_SOURCE = 256 * 1024;
+const DRAFT_KEY = "latex-studio:borrador";
+const MAX_CANVAS_PIXELS = 8e6; // ~32 MB de lienzo como mucho, también en pantallas HiDPI.
+
+const preamble = "\\usepackage[spanish,es-tabla]{babel}\n\\usepackage[T1]{fontenc}\n\\usepackage{lmodern}\n\\usepackage{amsmath,amssymb}\n";
+const templates = {
+  article: "\\documentclass[11pt,a4paper]{article}\n" + preamble +
+    "\\usepackage[margin=2.5cm]{geometry}\n\n\\title{Título del documento}\n\\author{}\n\\date{\\today}\n\n" +
+    "\\begin{document}\n\\maketitle\n\n\\section{Introducción}\nHola, mundo. La identidad de Euler: $e^{i\\pi} + 1 = 0$.\n\n\\end{document}\n",
+  exercises: "\\documentclass[11pt,a4paper]{article}\n" + preamble +
+    "\\usepackage{amsthm}\n\\usepackage[margin=2cm]{geometry}\n\n\\theoremstyle{definition}\n\\newtheorem{ejercicio}{Ejercicio}\n\n" +
+    "\\begin{document}\n\\section*{Hoja de ejercicios}\n\n\\begin{ejercicio}\nCalcula $\\displaystyle\\int_0^1 x\\,e^{x}\\,dx$.\n\\end{ejercicio}\n" +
+    "\\begin{proof}[Solución]\nPor partes: $\\int_0^1 x e^x\\,dx = \\left[x e^x\\right]_0^1 - \\int_0^1 e^x\\,dx = e - (e - 1) = 1$.\n\\end{proof}\n\n\\end{document}\n",
+  beamer: "\\documentclass{beamer}\n\\usepackage[spanish]{babel}\n\\usepackage[T1]{fontenc}\n\\usepackage{lmodern}\n\\usetheme{Madrid}\n\n" +
+    "\\title{Presentación}\n\\author{}\n\\date{\\today}\n\n\\begin{document}\n\\frame{\\titlepage}\n\n" +
+    "\\begin{frame}{Primera diapositiva}\n  \\begin{itemize}\n    \\item Idea principal\n    \\item<2-> Aparece después\n  \\end{itemize}\n\\end{frame}\n\n\\end{document}\n",
+  empty: "\\documentclass{article}\n\\usepackage[T1]{fontenc}\n\\begin{document}\n\n\\end{document}\n",
+};
+const snippets = {
+  math: ["$", "$"],
+  equation: ["\\begin{equation}\n  ", "\n\\end{equation}\n"],
+  align: ["\\begin{align*}\n  ", " &= \\\\\n\\end{align*}\n"],
+  itemize: ["\\begin{itemize}\n  \\item ", "\n\\end{itemize}\n"],
+  enumerate: ["\\begin{enumerate}\n  \\item ", "\n\\end{enumerate}\n"],
+  table: ["\\begin{table}[h]\n  \\centering\n  \\begin{tabular}{|c|c|}\n    \\hline\n    ", " & \\\\\n    \\hline\n  \\end{tabular}\n  \\caption{}\n\\end{table}\n"],
+  section: ["\\section{", "}\n"],
+  frac: ["\\frac{", "}{}"],
+};
+const hints = [
+  [/Undefined control sequence/, "Comando desconocido: revisa la ortografía o si falta un \\usepackage."],
+  [/File `([^']+)' not found/, "El compilador no tiene ese archivo o paquete instalado."],
+  [/Missing \$ inserted/, "Hay notación matemática fuera de $…$ (por ejemplo _ o ^)."],
+  [/Extra alignment tab/, "Sobran & en una fila de la tabla."],
+  [/Missing \\begin\{document\}/, "Falta \\begin{document} o hay texto antes de él."],
+  [/\\begin\{(\w+)\}.*ended by \\end\{(\w+)\}/, "Un entorno se cierra con un nombre distinto al que se abrió."],
+  [/Runaway argument|File ended while scanning/, "Falta una llave } de cierre."],
+  [/Tiempo agotado/, "La compilación superó el tiempo máximo."],
+];
+
+let dirty = false, previous = "", projects = [];
+let pdfTask = null, pdf = null, pageNumber = 1, zoom = 1, renderTask = null, url = null;
+
 async function api(path, data) {
-  const r = await fetch("./api/" + path, {method:data?"POST":"GET",headers:{"X-Studio-Request":"1","Content-Type":"application/json"},body:data?JSON.stringify(data):undefined});
-  if(!r.ok) throw Error(await r.text());
+  const r = await fetch("./api/" + path, {
+    method: data ? "POST" : "GET",
+    headers: {"X-Studio-Request": "1", "Content-Type": "application/json"},
+    body: data ? JSON.stringify(data) : undefined,
+  });
+  if (!r.ok) throw Object.assign(Error(await r.text()), {status: r.status});
   return r;
 }
-async function list(){
-  const names=await (await api("projects")).json();
-  $("list").replaceChildren(new Option("Nuevo proyecto",""),...names.map(n=>new Option(n,n)));
-  $("project-links").replaceChildren(...names.map(n=>{const b=document.createElement("button");b.type="button";b.className="secondary project-link";b.textContent=n;b.onclick=()=>{$("list").value=n;$("list").dispatchEvent(new Event("change"));};return b;}));
+
+function setStatus(text) {
+  $("status").textContent = text;
+  if (text) { $("errors").hidden = $("log-box").hidden = true; }
 }
-let pdfTask, pdf, pageNumber = 1;
-function clearPdf(){
+
+function setDirty(value) {
+  dirty = value;
+  $("save").classList.toggle("unsaved", value);
+  document.title = (value ? "• " : "") + "LaTeX Studio";
+}
+
+// ---------- Proyectos ----------
+async function list() {
+  projects = await (await api("projects")).json();
+  $("list").replaceChildren(new Option("Nuevo proyecto", ""), ...projects.map(n => new Option(n, n)));
+  $("list").value = projects.includes(previous) ? previous : "";
+  renderLinks();
+  $("project-count").textContent = projects.length + " de 100 proyectos";
+}
+
+function renderLinks() {
+  const term = $("filter").value.trim().toLowerCase();
+  $("project-links").replaceChildren(...projects.filter(n => n.toLowerCase().includes(term)).map(n => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "secondary project-link";
+    b.textContent = n;
+    if (n === previous) b.setAttribute("aria-current", "true");
+    b.onclick = () => { $("list").value = n; $("list").dispatchEvent(new Event("change")); };
+    return b;
+  }));
+}
+
+function loadDocument(name, source) {
+  $("name").value = name;
+  $("source").value = source;
+  previous = name;
+  setDirty(false);
+  clearDraft();
+  clearPdf();
+  setStatus("");
+  updateStats();
+  renderLinks();
+}
+
+const doc = () => ({name: $("name").value.trim(), source: $("source").value});
+const confirmDiscard = () => !dirty || confirm("¿Descartar los cambios sin guardar?");
+
+// ---------- Borrador local (evita perder trabajo si se cierra la pestaña) ----------
+let draftTimer = null;
+function writeDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = null;
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({...doc(), previous})); } catch { /* sin espacio o bloqueado */ }
+}
+function scheduleDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(writeDraft, 800);
+}
+// Al cerrar o recargar, guarda al momento el borrador pendiente.
+window.addEventListener("pagehide", () => { if (draftTimer !== null) writeDraft(); });
+function clearDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = null;
+  try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignorado */ }
+}
+function restoreDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    if (!d || typeof d.source !== "string") return false;
+    $("name").value = typeof d.name === "string" ? d.name : "";
+    $("source").value = d.source;
+    previous = typeof d.previous === "string" ? d.previous : "";
+    setDirty(true);
+    setStatus("Se ha recuperado un borrador sin guardar de este navegador.");
+    return true;
+  } catch { return false; }
+}
+
+// ---------- Vista previa ----------
+function clearPdf() {
+  renderTask?.cancel();
+  renderTask = null;
   if (url) URL.revokeObjectURL(url);
-  url=null;
-  void pdfTask?.destroy().catch(()=>{});
-  pdfTask=pdf=null;
-  $("preview").width=0;
-  $("preview").hidden=true;
-  $("preview-nav").hidden=true;
-  $("preview-empty").hidden=false;
-  $("pdf").hidden=true;
-}
-async function renderPreview(){
-  const page = await pdf.getPage(pageNumber);
-  const base = page.getViewport({scale:1});
-  const viewport = page.getViewport({scale:Math.min(2,1000/base.width,1450/base.height)});
+  url = null;
+  void pdfTask?.destroy().catch(() => {});
+  pdfTask = pdf = null;
   const canvas = $("preview");
-  canvas.width=Math.ceil(viewport.width);
-  canvas.height=Math.ceil(viewport.height);
-  await page.render({canvasContext:canvas.getContext("2d",{alpha:false}),viewport}).promise;
-  $("preview").hidden=false;
-  $("preview-nav").hidden=false;
-  $("preview-empty").hidden=true;
-  $("page-count").textContent=pageNumber+" / "+pdf.numPages;
+  canvas.width = canvas.height = 0; // libera la memoria del lienzo
+  canvas.hidden = $("preview-nav").hidden = $("pdf").hidden = $("stale").hidden = true;
+  $("preview-empty").hidden = false;
 }
-async function action(fn){
-  const controls=[...document.querySelectorAll("button,input,select,textarea")];controls.forEach(c=>c.disabled=true);
-  try{await fn();}catch(e){$("status").textContent=e.message;}finally{controls.forEach(c=>c.disabled=false);}
-}
-$("source").value=template;
-action(async()=>{await list();});
-$("new-project").onclick=()=>action(async()=>{
- if(dirty&&!confirm("¿Descartar los cambios sin guardar?"))return;
- $("list").value=previous="";$("name").value="";$("source").value=template;dirty=false;clearPdf();$("name").focus();updateStats();
-});
-function updateStats(){
- const s=$("source").value;
- $("stats").textContent=s.split("\n").length+" líneas · "+s.length+" caracteres";
-}
-$("source").addEventListener("input",updateStats);
-updateStats();
-$("source").addEventListener("keydown",e=>{
- if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();const t=e.target;t.setRangeText("  ",t.selectionStart,t.selectionEnd,"end");t.dispatchEvent(new Event("input",{bubbles:true}));}
- if(e.key==="Escape")$("name").focus();
-});
-$("editor").oninput=e=>{if(e.target!==$("list")){dirty=true;clearPdf();}};
-$("list").onchange=()=>action(async()=>{const n=$("list").value;if(dirty&&!confirm("¿Descartar los cambios sin guardar?")){$("list").value=previous;return;}
- const src=n?await (await api("open",{name:n})).text():template;$("name").value=n;$("source").value=src;previous=n;dirty=false;updateStats();clearPdf();$("status").textContent="";});
-const doc=()=>({name:$("name").value.trim(),source:$("source").value});
-$("save").onclick=()=>action(async()=>{const d=doc();if(previous!==d.name&&[...$("list").options].some(o=>o.value===d.name)&&!confirm("¿Reemplazar el proyecto existente?"))return;
- await api("save",d);await list();$("list").value=previous=d.name;dirty=false;$("status").textContent="Proyecto guardado.";});
-$("compile").onclick=()=>action(async()=>{clearPdf();$("status").textContent="Compilando…";const r=await api("compile",doc());const blob=await r.blob();url=URL.createObjectURL(blob);$("pdf").href=url;$("pdf").download=$("name").value+".pdf";$("pdf").hidden=false;$("status").textContent="PDF listo.";
- try {
-  const { getDocument, GlobalWorkerOptions } = await import("./pdf.min.mjs");
-  GlobalWorkerOptions.workerSrc = "./pdf.worker.min.mjs";
-  pdfTask=getDocument({data:await blob.arrayBuffer(),isEvalSupported:false,useWasm:false,useSystemFonts:true});
-  pdf=await pdfTask.promise;
-  pageNumber=1;
-  await renderPreview();
- } catch {
-  void pdfTask?.destroy().catch(()=>{});
-  pdfTask=pdf=null;
-  $("preview").width=0;
-  $("status").textContent="PDF listo para descargar. Vista previa no disponible.";
- }});
-window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
 
-document.addEventListener("keydown", event => {
-  if ((event.ctrlKey || event.metaKey) && event.key === "Enter" &&
-      !$("editor").hidden && !$("compile").disabled) {
-    event.preventDefault();
-    $("compile").click();
+async function renderPreview() {
+  if (!pdf) return;
+  renderTask?.cancel();
+  const page = await pdf.getPage(pageNumber);
+  const base = page.getViewport({scale: 1});
+  const fit = Math.max(200, $("paper").clientWidth - 24) / base.width;
+  const cssScale = fit * zoom;
+  const dpr = window.devicePixelRatio || 1;
+  const pixelScale = Math.min(cssScale * dpr, Math.sqrt(MAX_CANVAS_PIXELS / (base.width * base.height)));
+  const viewport = page.getViewport({scale: pixelScale});
+  const canvas = $("preview");
+  canvas.width = Math.floor(viewport.width);
+  canvas.height = Math.floor(viewport.height);
+  canvas.style.width = Math.floor(base.width * cssScale) + "px";
+  renderTask = page.render({canvasContext: canvas.getContext("2d", {alpha: false}), viewport});
+  try { await renderTask.promise; } catch (e) { if (e?.name === "RenderingCancelledException") return; throw e; }
+  finally { page.cleanup(); }
+  canvas.hidden = $("preview-nav").hidden = false;
+  $("preview-empty").hidden = true;
+  $("page-count").textContent = "Página " + pageNumber + " de " + pdf.numPages;
+  $("prev-page").disabled = pageNumber <= 1;
+  $("next-page").disabled = pageNumber >= pdf.numPages;
+}
+
+// ---------- Errores de compilación ----------
+function showErrors(log) {
+  const found = [];
+  const seen = new Set();
+  for (const m of log.matchAll(/^(?:\.\/)?main\.tex:(\d+): (.+)$/gm)) {
+    if (!seen.has(m[1] + m[2])) { seen.add(m[1] + m[2]); found.push({line: +m[1], text: m[2]}); }
   }
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s" &&
-      !$("editor").hidden && !$("save").disabled) {
-    event.preventDefault();
-    $("save").click();
+  if (!found.length) {
+    const bang = log.match(/^! (.+)$/m), line = log.match(/^l\.(\d+)/m);
+    if (bang || line) found.push({line: line ? +line[1] : 0, text: bang ? bang[1] : "Error de LaTeX"});
+  }
+  if (!found.length && /Tiempo agotado/.test(log)) found.push({line: 0, text: "Tiempo agotado"});
+  $("status").textContent = found.length ? "No se pudo compilar:" : "No se pudo compilar. Revisa el registro.";
+  $("errors").replaceChildren(...found.slice(0, 5).map(({line, text}) => {
+    const li = document.createElement("li");
+    const hint = hints.find(([re]) => re.test(text))?.[1];
+    if (line) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "secondary";
+      b.textContent = "Ir a la línea " + line;
+      b.onclick = () => goToLine(line);
+      li.append(b, " ");
+    }
+    const msg = document.createElement("span");
+    msg.textContent = text + (hint ? " — " + hint : "");
+    li.append(msg);
+    return li;
+  }));
+  $("errors").hidden = !found.length;
+  $("log").textContent = log;
+  $("log-box").hidden = false;
+}
+
+function goToLine(n) {
+  const t = $("source");
+  const lines = t.value.split("\n");
+  const start = lines.slice(0, n - 1).reduce((s, l) => s + l.length + 1, 0);
+  const end = start + (lines[n - 1]?.length ?? 0);
+  t.focus();
+  t.setSelectionRange(start, end);
+  const lineHeight = parseFloat(getComputedStyle(t).lineHeight) || 20;
+  t.scrollTop = Math.max(0, (n - 4) * lineHeight);
+  updateStats();
+}
+
+// ---------- Editor ----------
+function updateStats() {
+  const t = $("source"), s = t.value;
+  const before = s.slice(0, t.selectionStart);
+  const line = before.split("\n").length, col = before.length - before.lastIndexOf("\n");
+  const bytes = new TextEncoder().encode(s).length;
+  $("stats").textContent = "Lín. " + line + ", col. " + col + " · " + s.split("\n").length + " líneas · " +
+    (bytes / 1024).toFixed(1) + " / 256 KiB";
+  $("stats").classList.toggle("over", bytes > MAX_SOURCE);
+}
+
+function edit(t, start, end, text, selStart, selEnd) {
+  t.setRangeText(text, start, end);
+  t.setSelectionRange(selStart ?? start + text.length, selEnd ?? selStart ?? start + text.length);
+  t.dispatchEvent(new Event("input", {bubbles: true}));
+}
+
+function lineBlock(t) {
+  const v = t.value;
+  const start = v.lastIndexOf("\n", t.selectionStart - 1) + 1;
+  let end = v.indexOf("\n", t.selectionEnd - (t.selectionEnd > t.selectionStart && v[t.selectionEnd - 1] === "\n" ? 1 : 0));
+  if (end < 0) end = v.length;
+  return {start, end, lines: v.slice(start, end).split("\n")};
+}
+
+function transformLines(t, fn) {
+  const {start, end, lines} = lineBlock(t);
+  const out = lines.map(fn).join("\n");
+  edit(t, start, end, out, start, start + out.length);
+}
+
+$("source").addEventListener("keydown", e => {
+  const t = e.target;
+  if (e.key === "Tab") {
+    e.preventDefault();
+    if (e.shiftKey) transformLines(t, l => l.replace(/^ {1,2}/, ""));
+    else if (t.selectionStart !== t.selectionEnd && t.value.slice(t.selectionStart, t.selectionEnd).includes("\n")) transformLines(t, l => "  " + l);
+    else edit(t, t.selectionStart, t.selectionEnd, "  ");
+  } else if ((e.ctrlKey || e.metaKey) && e.key === "/") {
+    e.preventDefault();
+    const {lines} = lineBlock(t);
+    const commented = lines.filter(l => l.trim()).every(l => /^\s*%/.test(l));
+    transformLines(t, l => commented ? l.replace(/^(\s*)% ?/, "$1") : (l.trim() ? "% " + l : l));
+  } else if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+    // Mantiene la sangría de la línea anterior.
+    const indent = t.value.slice(t.value.lastIndexOf("\n", t.selectionStart - 1) + 1, t.selectionStart).match(/^[ \t]*/)[0];
+    if (indent) { e.preventDefault(); edit(t, t.selectionStart, t.selectionEnd, "\n" + indent); }
+  } else if (e.key === "Escape") {
+    $("name").focus();
+  }
+});
+for (const ev of ["keyup", "click", "select"]) $("source").addEventListener(ev, updateStats);
+
+$("source").addEventListener("input", () => {
+  updateStats();
+  setDirty(true);
+  scheduleDraft();
+  if (pdf) $("stale").hidden = false; // la vista previa se conserva, pero se marca como antigua
+});
+$("name").addEventListener("input", () => { setDirty(true); scheduleDraft(); });
+
+document.querySelector(".snippets").addEventListener("click", e => {
+  const key = e.target.closest("[data-snippet]")?.dataset.snippet;
+  if (!key) return;
+  const [before, after] = snippets[key];
+  const t = $("source");
+  const selected = t.value.slice(t.selectionStart, t.selectionEnd);
+  const start = t.selectionStart;
+  edit(t, start, t.selectionEnd, before + selected + after, start + before.length, start + before.length + selected.length);
+  t.focus();
+});
+
+// ---------- Acciones ----------
+async function action(fn) {
+  // El textarea sigue activo: no pierde el foco ni el cursor mientras se compila o guarda.
+  const controls = [...document.querySelectorAll("button,input,select")].filter(c => c.id !== "filter" && !c.disabled);
+  controls.forEach(c => c.disabled = true);
+  document.body.setAttribute("aria-busy", "true");
+  try { await fn(); }
+  catch (e) { setStatus(e.message || "Error inesperado"); }
+  finally {
+    controls.forEach(c => c.disabled = false);
+    document.body.removeAttribute("aria-busy");
+    if (pdf) { $("prev-page").disabled = pageNumber <= 1; $("next-page").disabled = pageNumber >= pdf.numPages; }
+  }
+}
+
+$("new-project").onclick = () => action(async () => {
+  if (!confirmDiscard()) return;
+  loadDocument("", templates[$("template").value] || templates.article);
+  $("list").value = "";
+  $("name").focus();
+});
+
+$("list").onchange = () => action(async () => {
+  const n = $("list").value;
+  if (!confirmDiscard()) { $("list").value = previous; return; }
+  const src = n ? await (await api("open", {name: n})).text() : templates[$("template").value];
+  loadDocument(n, src);
+});
+
+$("filter").addEventListener("input", renderLinks);
+
+$("save").onclick = () => action(async () => {
+  const d = doc();
+  if (!d.name) { $("name").focus(); throw Error("Escribe un nombre para el proyecto."); }
+  if (previous !== d.name && projects.includes(d.name) && !confirm("¿Reemplazar el proyecto existente?")) return;
+  await api("save", d);
+  previous = d.name;
+  setDirty(false);
+  clearDraft();
+  await list();
+  setStatus("Proyecto guardado.");
+});
+
+$("delete").onclick = () => action(async () => {
+  $("delete").closest("details").open = false;
+  const n = previous;
+  if (!n || !projects.includes(n)) throw Error("Este proyecto aún no está guardado.");
+  if (!confirm("¿Eliminar «" + n + "» del servidor? No se puede deshacer.")) return;
+  await api("delete", {name: n});
+  loadDocument("", templates[$("template").value]);
+  await list();
+  setStatus("Proyecto «" + n + "» eliminado.");
+});
+
+function download(blob, name) {
+  const a = document.createElement("a");
+  const href = URL.createObjectURL(blob);
+  a.href = href;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(href), 1000);
+}
+const fileName = ext => ($("name").value.trim() || "documento") + ext;
+
+$("download-tex").onclick = () => {
+  $("download-tex").closest("details").open = false;
+  download(new Blob([$("source").value], {type: "text/x-tex"}), fileName(".tex"));
+};
+
+$("upload").onchange = () => action(async () => {
+  const file = $("upload").files[0];
+  $("upload").value = "";
+  $("upload").closest("details").open = false;
+  if (!file) return;
+  if (file.size > MAX_SOURCE) throw Error("El archivo supera 256 KiB.");
+  if (!confirmDiscard()) return;
+  const text = await file.text();
+  loadDocument(file.name.replace(/\.[^.]+$/, "").replace(/[^\p{L}\p{N}_ -]/gu, "-").slice(0, 80), text);
+  previous = "";
+  setDirty(true);
+  scheduleDraft();
+  setStatus("Archivo abierto. Guárdalo para tenerlo en el servidor.");
+});
+
+$("compile").onclick = () => action(async () => {
+  const d = doc();
+  if (new TextEncoder().encode(d.source).length > MAX_SOURCE) throw Error("El documento supera 256 KiB.");
+  setStatus("Compilando…");
+  let r;
+  try { r = await api("compile", {source: d.source}); }
+  catch (e) {
+    if (e.status === 422) { showErrors(e.message); if (pdf) $("stale").hidden = false; return; }
+    throw e;
+  }
+  const blob = await r.blob();
+  const keepPage = pageNumber;
+  clearPdf();
+  url = URL.createObjectURL(blob);
+  $("pdf").href = url;
+  $("pdf").download = fileName(".pdf");
+  $("pdf").hidden = false;
+  setStatus("PDF listo.");
+  try {
+    const {getDocument, GlobalWorkerOptions} = await import("./pdf.min.mjs");
+    GlobalWorkerOptions.workerSrc = "./pdf.worker.min.mjs";
+    pdfTask = getDocument({data: await blob.arrayBuffer(), isEvalSupported: false, useWasm: false, useSystemFonts: true, enableXfa: false});
+    pdf = await pdfTask.promise;
+    pageNumber = Math.min(keepPage, pdf.numPages); // conserva la página que estabas mirando
+    await renderPreview();
+  } catch {
+    void pdfTask?.destroy().catch(() => {});
+    pdfTask = pdf = null;
+    $("preview").width = 0;
+    setStatus("PDF listo para descargar. Vista previa no disponible.");
   }
 });
 
-for (const [id, direction] of [["prev-page",-1],["next-page",1]]) {
-  $(id).onclick=()=>action(async()=>{
+for (const [id, direction] of [["prev-page", -1], ["next-page", 1]]) {
+  $(id).onclick = () => action(async () => {
     if (!pdf) return;
-    pageNumber=Math.max(1,Math.min(pdf.numPages,pageNumber+direction));
+    pageNumber = Math.max(1, Math.min(pdf.numPages, pageNumber + direction));
     await renderPreview();
   });
 }
+for (const [id, factor] of [["zoom-in", 1.25], ["zoom-out", 0.8]]) {
+  $(id).onclick = () => action(async () => {
+    zoom = Math.max(0.5, Math.min(3, zoom * factor));
+    await renderPreview();
+  });
+}
+let resizeTimer;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => void renderPreview().catch(() => {}), 200); });
+
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+document.addEventListener("keydown", e => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  if (e.key === "Enter" && !$("compile").disabled) { e.preventDefault(); $("compile").click(); }
+  if (e.key.toLowerCase() === "s" && !$("save").disabled) { e.preventDefault(); $("save").click(); }
+});
+
+// ---------- Arranque ----------
+if (!restoreDraft()) $("source").value = templates.article;
+updateStats();
+action(list);
