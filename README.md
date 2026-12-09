@@ -15,3 +15,26 @@ El editor se conecta a la red interna `homelab_latex`. Nginx de Homelab es el fr
 El compilador se ejecuta en un contenedor separado, sin red, sin montar el volumen de proyectos y con límites de CPU, memoria y procesos. Comparte con el editor el volumen de intercambio `ipc` para compilar. El aislamiento del compilador reduce el alcance de una compilación y sigue siendo prudente usar un entorno dedicado para documentos de terceros que no sean de confianza.
 
 Los proyectos viven en el volumen `projects`. Detén el editor antes de copiarlo y comprueba la recuperación de una copia antes de cualquier migración.
+
+## Uso
+
+- **Plantillas**: artículo, hoja de ejercicios (con entorno `ejercicio` y soluciones), presentación beamer o documento en blanco. Se elige en la barra de proyectos antes de pulsar «Nuevo proyecto».
+- **Atajos**: `Ctrl+S` guarda, `Ctrl+Intro` compila, `Tab`/`Mayús+Tab` sangran o quitan sangría a las líneas seleccionadas, `Ctrl+/` comenta o descomenta y `Intro` conserva la sangría.
+- **Errores**: tras un fallo se listan los errores con su línea y una pista en español; «Ir a la línea N» selecciona la línea en el editor. El registro completo queda desplegable.
+- **Vista previa**: se conserva mientras escribes (marcada como «Desactualizada»), mantiene la página al recompilar y admite zoom. Se dibuja a la resolución de la pantalla con un tope de memoria.
+- **Borrador local**: lo que no has guardado se conserva en el navegador y se recupera al volver a abrir la página.
+- **Menú «Más»**: descargar el `.tex`, abrir un `.tex` del equipo y eliminar el proyecto.
+
+El compilador incluye `texlive-latex-recommended`, `texlive-fonts-recommended`, `texlive-pictures` (TikZ, pgfplots), `texlive-latex-extra` (enumitem, tcolorbox, multirow…), `texlive-science` (siunitx, algorithm2e…), `texlive-lang-spanish` y `lmodern`.
+
+## Seguridad del compilador
+
+- `pdflatex` se ejecuta sin `shell-escape` y con `openin_any`/`openout_any` en modo paranoico: no lee rutas absolutas, `..` ni ficheros ocultos, ni escribe fuera de su carpeta temporal.
+- Cada compilación tiene límites de CPU, tamaño de fichero y descriptores, corre en su propio grupo de procesos y se corta entera (incluidos `mktextfm`/`mf`) si supera 12 s. `init: true` recoge los procesos huérfanos.
+- Solo se hace una segunda pasada si LaTeX la pide (referencias, índice), lo que ahorra CPU en la mayoría de documentos.
+- El editor atiende varias peticiones a la vez con un tope de hilos, así que una compilación lenta no bloquea abrir o guardar.
+- La CI comprueba que `\input{/etc/passwd}`, `\input{../..}` y `\input|"orden"` fallan.
+
+### Añadir más paquetes
+
+Edita la línea `apt-get install` del `Dockerfile` (etapa `worker`) con el paquete de Debian que contiene lo que necesitas (por ejemplo `texlive-fonts-extra` o `texlive-bibtex-extra`) y vuelve a ejecutar `docker compose up -d --build`. Para saber en qué paquete está un `.sty`, busca su nombre en https://packages.debian.org/ («Buscar el contenido de los paquetes»). Los paquetes ocupan disco, no RAM: el compilador solo carga lo que usa cada documento.
