@@ -57,6 +57,8 @@ async function api(path, data) {
     sessionStorage.setItem("studio-code", code.trim());
     r = await request();
   }
+  // Sesión de Homelab caducada: Nginx redirige a /_login y llega su página en HTML.
+  if (r.redirected && new URL(r.url).pathname === "/_login") throw Error("La sesión de Homelab ha caducado. Recarga la página para volver a entrar.");
   if (r.status === 401) throw Object.assign(Error("Hace falta un código del autenticador válido."), {status: 401});
   if (!r.ok) throw Object.assign(Error(await r.text()), {status: r.status});
   return r;
@@ -460,24 +462,33 @@ for (const el of document.querySelectorAll("[data-carrusel]")) {
   const track = el.querySelector(".car-pista"), items = [...track.children];
   const prev = el.querySelector("[data-car=prev]"), next = el.querySelector("[data-car=next]");
   const dotsBox = el.querySelector(".car-puntos");
-  const dots = items.map((_, i) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.setAttribute("aria-label", "Ir a la " + (i + 1) + " de " + items.length);
-    b.onclick = () => go(i);
-    return b;
-  });
-  dotsBox.replaceChildren(...dots);
-  const offset = i => items[i].offsetLeft - items[0].offsetLeft;
-  const go = i => track.scrollTo({left: offset(Math.max(0, Math.min(items.length - 1, i))), behavior: reducedMotion() ? "auto" : "smooth"});
+  // Paradas reales del scroll: si caben varias tarjetas, las últimas comparten la
+  // posición final. Hay un punto por parada, no por tarjeta, y se recalculan al redimensionar.
+  const stops = () => {
+    const max = Math.max(0, track.scrollWidth - track.clientWidth), out = [];
+    for (const it of items) {
+      const x = Math.min(max, it.offsetLeft - items[0].offsetLeft);
+      if (!out.length || x - out.at(-1) > 4) out.push(x);
+    }
+    if (max - out.at(-1) > 4) out.push(max);
+    return out;
+  };
+  const go = i => { const s = stops(); track.scrollTo({left: s[Math.max(0, Math.min(s.length - 1, i))], behavior: reducedMotion() ? "auto" : "smooth"}); };
   const current = () => {
-    const x = track.scrollLeft;
-    return items.reduce((m, _, i) => Math.abs(offset(i) - x) < Math.abs(offset(m) - x) ? i : m, 0);
+    const s = stops(), x = track.scrollLeft;
+    return s.reduce((m, v, i) => Math.abs(v - x) < Math.abs(s[m] - x) ? i : m, 0);
   };
   const paint = () => {
-    const start = track.scrollLeft <= 4, end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
-    const i = end && !start ? items.length - 1 : current();
-    dots.forEach((d, j) => d.setAttribute("aria-current", String(i === j)));
+    const s = stops(), start = track.scrollLeft <= 4, end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    if (dotsBox.children.length !== s.length) dotsBox.replaceChildren(...s.map((_, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", "Ir a la posición " + (i + 1) + " de " + s.length);
+      b.onclick = () => go(i);
+      return b;
+    }));
+    const i = current();
+    [...dotsBox.children].forEach((d, j) => d.setAttribute("aria-current", String(i === j)));
     prev.disabled = start;
     next.disabled = end;
     track.classList.toggle("hay-izq", !start);
