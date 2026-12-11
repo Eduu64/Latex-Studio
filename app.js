@@ -41,12 +41,23 @@ const hints = [
 let dirty = false, previous = "", projects = [];
 let pdfTask = null, pdf = null, pageNumber = 1, zoom = 1, renderTask = null, url = null;
 
+// Guardar y borrar exigen un código TOTP detrás de Homelab: si el servidor
+// responde 401 se pide, vale unos minutos y se reintenta.
 async function api(path, data) {
-  const r = await fetch("./api/" + path, {
+  const request = () => fetch("./api/" + path, {
     method: data ? "POST" : "GET",
-    headers: {"X-Studio-Request": "1", "Content-Type": "application/json"},
+    headers: {"X-Studio-Request": "1", "Content-Type": "application/json",
+      "X-Homelab-Code": sessionStorage.getItem("studio-code") || ""},
     body: data ? JSON.stringify(data) : undefined,
   });
+  let r = await request();
+  for (let n = 0; data && r.status === 401 && n < 2; n++) {
+    const code = prompt(n ? "Código incorrecto o ya usado. Espera al siguiente:" : "Código del autenticador (6 dígitos):");
+    if (!code) break;
+    sessionStorage.setItem("studio-code", code.trim());
+    r = await request();
+  }
+  if (r.status === 401) throw Object.assign(Error("Hace falta un código del autenticador válido."), {status: 401});
   if (!r.ok) throw Object.assign(Error(await r.text()), {status: r.status});
   return r;
 }
