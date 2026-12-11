@@ -217,3 +217,25 @@ button.plantilla:not(:disabled):hover{background:var(--panel)}
 @keyframes salta{to{transform:translateY(-8px)}}
 @keyframes busca{50%{transform:translate(-8px,4px) rotate(-8deg)}}
 @keyframes asoma{from{transform:translateY(12px) scale(.7);opacity:0}}
+
+/* Pantallas grandes: el contenido crece con la ventana y los carruseles muestran
+   todas las tarjetas que caben, sin quedarse en una columna estrecha y centrada. */
+.carrusel{container-type:inline-size}
+#plantillas .car-pista{--n:4}#trucos .car-pista{--n:5}
+@container (min-width:56rem){.car-pista{--k:min(var(--n),4);grid-auto-columns:calc((100% - (var(--k) - 1)*1.25rem)/var(--k))}}
+@container (min-width:84rem){.car-pista{--k:min(var(--n),5)}}
+@media(min-width:1600px){
+  main,.mast-in{max-width:1680px}
+  #editor{grid-template-columns:260px minmax(0,1fr)}
+  .hero-folio{inline-size:340px}
+}
+@media(min-width:2200px){
+  main,.mast-in{max-width:2160px;padding-inline:56px}
+  #editor{grid-template-columns:300px minmax(0,1fr);gap:20px}
+  .workspace{gap:20px}
+  .hero{gap:4rem}
+  .hero h2{font-size:4.6rem}
+  .hero-lead{font-size:1.3rem}
+  .hero-art{min-height:420px}
+  .hero-folio{inline-size:400px}
+}
