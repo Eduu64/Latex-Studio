@@ -21,7 +21,7 @@ button:not(:disabled):hover, .pane-head a:hover { background: #f4d9ff; }
 .skip-link:not(:focus) { clip-path: inset(50%); }
 ::selection { background: var(--accent); color: #251433; }
 @media (min-width: 1100px) { .workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-@media (max-width: 480px) { .toolbar button { flex: 1 1 9rem; } }
+@media (max-width: 480px) { .toolbar label { flex-basis: 100%; } .toolbar button { flex: 1 1 0; min-width: 0; } .toolbar .more { flex: 0 0 auto; } }
 @media (prefers-reduced-motion: no-preference) {
   button, .pane-head a { transition: background-color 160ms ease-out, border-color 160ms ease-out; }
   .preview canvas:not([hidden]) { animation: proof-ready 220ms ease-out; }
@@ -82,6 +82,7 @@ button:not(:disabled):hover,.pane-head a:hover{background:#512546}
 .file{display:block;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:6px;font-weight:600;cursor:pointer}
 .file input{position:absolute;inline-size:1px;block-size:1px;opacity:0}
 .file:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+.toolbar .menu .file{font-size:1rem;color:var(--text);display:flex;align-items:center}
 .danger{background:#fff;color:#9b1c31;border-color:#d9a3ad}
 .danger:not(:disabled):hover{background:#fbe9ec;color:#7a1124}
 #save.unsaved::after{content:"";display:inline-block;inline-size:.5rem;block-size:.5rem;margin-left:.45rem;border-radius:50%;background:#c2410c;vertical-align:.1em}
