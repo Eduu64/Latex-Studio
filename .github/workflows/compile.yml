@@ -50,6 +50,13 @@ jobs:
           \begin{tcolorbox}Caja\end{tcolorbox}\begin{tikzpicture}\begin{axis}\addplot{x^2};\end{axis}\end{tikzpicture}
           \begin{tabular}{cc}\toprule a & b\\\bottomrule\end{tabular}\end{document}"""
           assert compile_only(extra).startswith(b"%PDF-")
+          # Caché: tras la segunda compilación se precompila el preámbulo y las siguientes lo usan.
+          for i in range(4):
+              assert compile_only(spanish.replace(r"\end{document}", f"Cambio {i}.\\end{{document}}")).startswith(b"%PDF-")
+          # Índices viejos que ya no encajan con el documento: se recompila desde cero.
+          pre=r"\documentclass{article}\usepackage[T1]{fontenc}" + "\n"
+          assert compile_only(pre+r"\begin{document}\DeclareRobustCommand\mi{X}\tableofcontents\section{\mi}\end{document}").startswith(b"%PDF-")
+          assert compile_only(pre+r"\begin{document}\tableofcontents\section{Hola}\end{document}").startswith(b"%PDF-")
           # Seguridad: sin lectura de rutas absolutas ni ejecución de órdenes.
           for evil in (r"\documentclass{article}\begin{document}\input{/etc/passwd}\end{document}",
                        r"\documentclass{article}\begin{document}\input{../../etc/passwd}\end{document}",
@@ -60,6 +67,10 @@ jobs:
           assert post("delete")==b"Eliminado"
           assert json.loads(u.urlopen(u.Request(base+"/api/projects",headers=headers)).read())==[]
           PY
+      - name: Comprobar caché y fuentes vectoriales
+        run: |
+          docker compose exec -T compiler sh -c 'ls /cache/fmt | grep -q "\.fmt$"'
+          docker compose exec -T compiler kpsewhich sfrm1095.pfb
       - if: failure()
         run: docker compose logs --tail=40
       - if: always()
