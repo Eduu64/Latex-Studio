@@ -1,10 +1,81 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>LaTeX Studio</title><link rel="stylesheet" href="./style.css"></head><body><a class="skip-link" href="#source">Ir al código LaTeX</a><main>
-<header class="mast"><div><h1>LaTeX Studio</h1></div><span class="local">Red local</span></header>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>LaTeX Studio</title><link rel="stylesheet" href="./style.css"></head><body><a class="skip-link" href="#source">Ir al código LaTeX</a>
+<svg class="sprites" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+<symbol id="folio" viewBox="0 0 160 200">
+<ellipse cx="80" cy="194" rx="46" ry="5" fill="#2e202c" opacity=".12"/>
+<path d="M60 172 58 189M100 172l2 17" stroke="#2e202c" stroke-width="5" stroke-linecap="round" fill="none"/>
+<ellipse cx="54" cy="190" rx="10" ry="5" fill="#673358" stroke="#2e202c" stroke-width="3"/><ellipse cx="106" cy="190" rx="10" ry="5" fill="#673358" stroke="#2e202c" stroke-width="3"/>
+<path d="M37 15h73l25 25v123q0 12-12 12H37q-12 0-12-12V27q0-12 12-12Z" fill="#fffaf8" stroke="#2e202c" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M110 15v17q0 8 8 8h17" fill="#ead9e2" stroke="#2e202c" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M42 38h48" stroke="#f0b429" stroke-width="9" stroke-linecap="round" opacity=".8"/>
+<path d="M42 38h42M42 54h28" stroke="#2e202c" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M42 146h76M42 157h62" stroke="#c8b7c1" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="52" cy="116" r="7" fill="#f2a7bf" opacity=".7"/><circle cx="108" cy="116" r="7" fill="#f2a7bf" opacity=".7"/>
+</symbol>
+<symbol id="gafas" viewBox="0 0 160 200"><g fill="none" stroke="#2e202c" stroke-width="3.5"><circle cx="64" cy="96" r="14"/><circle cx="96" cy="96" r="14"/><path d="M78 95q2-4 4 0"/></g></symbol>
+<symbol id="folio-duerme" viewBox="0 0 200 210"><g transform="translate(20 8)">
+<path d="M27 118q-13 16-5 32M133 118q13 16 5 32" stroke="#2e202c" stroke-width="5" fill="none" stroke-linecap="round"/>
+<use href="#folio" width="160" height="200"/>
+<path d="M56 98q8 6 16 0M88 98q8 6 16 0" stroke="#2e202c" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<ellipse cx="80" cy="121" rx="6" ry="4" fill="#2e202c"/>
+<text class="zz" x="126" y="60" font-family="Georgia,serif" font-weight="700" font-size="24" fill="#673358">z</text>
+<text class="zz zz-b" x="144" y="40" font-family="Georgia,serif" font-weight="700" font-size="18" fill="#673358">z</text>
+</g></symbol>
+<symbol id="folio-celebra" viewBox="0 0 200 210">
+<g class="confeti"><rect x="20" y="20" width="10" height="10" fill="#f0b429" transform="rotate(20 25 25)"/><circle cx="176" cy="40" r="6" fill="#2f7d74"/><rect x="160" y="96" width="9" height="9" fill="#f2a7bf" transform="rotate(-25 164 100)"/><circle cx="16" cy="100" r="5" fill="#673358"/></g>
+<g transform="translate(20 8)">
+<path d="M27 110q-17-18-13-44M133 110q17-18 13-44" stroke="#2e202c" stroke-width="5" fill="none" stroke-linecap="round"/>
+<use href="#folio" width="160" height="200"/><use href="#gafas" width="160" height="200"/>
+<path d="M58 99q6-8 12 0M90 99q6-8 12 0" stroke="#2e202c" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<path d="M66 114q14 18 28 0Z" fill="#673358" stroke="#2e202c" stroke-width="3.5" stroke-linejoin="round"/>
+</g></symbol>
+<symbol id="folio-lupa" viewBox="0 0 200 210"><g transform="translate(14 8)">
+<path d="M27 118q-13 16-5 32" stroke="#2e202c" stroke-width="5" fill="none" stroke-linecap="round"/>
+<use href="#folio" width="160" height="200"/><use href="#gafas" width="160" height="200"/>
+<path d="m54 78 18 6m34-6-18 6" stroke="#2e202c" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="64" cy="98" r="4" fill="#2e202c"/><circle cx="96" cy="98" r="4" fill="#2e202c"/>
+<path d="M68 122q6-6 12 0t12 0" stroke="#2e202c" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<g class="busca"><path d="M133 112q15 0 21-12" stroke="#2e202c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="m154 100 8-14" stroke="#673358" stroke-width="7" stroke-linecap="round"/><circle cx="170" cy="70" r="16" fill="#dcefea" stroke="#2e202c" stroke-width="4"/><path d="M170 62v9m0 6v1" stroke="#9b1c31" stroke-width="4" stroke-linecap="round"/></g>
+</g></symbol>
+</defs></svg>
+<header class="mast"><div class="mast-in"><svg class="mast-logo" viewBox="0 0 160 200" aria-hidden="true" focusable="false"><use href="#folio"/><use href="#gafas"/><path d="M70 118q10 8 20 0" stroke="#2e202c" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg><h1>LaTeX Studio</h1>
+<nav class="mast-nav" aria-label="Secciones"><a href="#plantillas">Plantillas</a><a href="#editor">Editor</a><a href="#trucos">Trucos</a></nav><span class="local">Red local</span></div></header>
+<main>
+<section class="hero" aria-labelledby="hero-title">
+<div class="hero-text">
+<p class="hero-tag">Hola, soy Folio</p>
+<h2 id="hero-title">Escribe, compila y presume de PDF.</h2>
+<p class="hero-lead">Tus apuntes, exámenes y presentaciones en LaTeX, con vista previa al momento. Folio te avisa cuando todo sale bien y te ayuda a encontrar el error cuando no.</p>
+<div class="hero-actions"><a class="btn" href="#plantillas"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Nuevo proyecto</a><a class="btn btn-line" href="#editor">Ir al editor</a></div>
+</div>
+<div class="hero-art" aria-hidden="true">
+<span class="blob"></span>
+<span class="sym flota s1">∑</span><span class="sym flota s2">π</span><span class="sym flota s3">∫</span><span class="sym flota s4 mono">\frac{}{}</span>
+<svg class="hero-folio" viewBox="0 0 200 220" focusable="false"><g transform="translate(20 10)">
+<path d="M27 120q-19 12-13 30" stroke="#2e202c" stroke-width="5" fill="none" stroke-linecap="round"/>
+<use href="#folio" width="160" height="200"/><use href="#gafas" width="160" height="200"/>
+<ellipse class="ojo" cx="64" cy="97" rx="4" ry="5.5" fill="#2e202c"/><ellipse class="ojo" cx="96" cy="97" rx="4" ry="5.5" fill="#2e202c"/>
+<path d="M66 116q14 16 28 0Z" fill="#673358" stroke="#2e202c" stroke-width="3.5" stroke-linejoin="round"/>
+<g class="saluda"><path d="M133 112q17-14 23-36" stroke="#2e202c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="m150 82 20-42 6 4-18 42Z" fill="#f0b429" stroke="#2e202c" stroke-width="3" stroke-linejoin="round"/><path d="m170 40 5-10 1 14" fill="#2e202c"/></g>
+</g></svg>
+</div>
+</section>
+
+<section id="plantillas" class="carrusel" data-carrusel data-revela aria-roledescription="carrusel" aria-labelledby="plantillas-title">
+<div class="car-cab"><div><h2 id="plantillas-title">¿Qué vas a escribir hoy?</h2><p class="car-sub">Elige una plantilla y el editor la abre lista para escribir.</p></div>
+<div class="car-nav"><button type="button" class="car-btn" data-car="prev" aria-label="Plantilla anterior"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="car-btn" data-car="next" aria-label="Plantilla siguiente"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+<div class="car-pista" tabindex="0" aria-label="Plantillas">
+<button type="button" class="tarjeta plantilla" data-template="article"><span class="t-ilus t-rosa"><svg viewBox="0 0 200 150" aria-hidden="true" focusable="false"><rect x="52" y="14" width="96" height="124" rx="8" fill="#fffaf8" stroke="#2e202c" stroke-width="3.5"/><path d="M66 34h68" stroke="#f0b429" stroke-width="10" stroke-linecap="round"/><path d="M70 34h60" stroke="#2e202c" stroke-width="3.5" stroke-linecap="round"/><path d="M64 56h32M64 66h32M64 76h28M64 86h32M104 56h32M104 66h32M104 76h26M104 86h32M64 104h32M104 104h32M64 114h26M104 114h24" stroke="#a08a98" stroke-width="3" stroke-linecap="round"/><g class="flota"><path d="m150 112 26-48 6 3-24 49Z" fill="#673358" stroke="#2e202c" stroke-width="3" stroke-linejoin="round"/></g></svg></span><span class="t-tit">Artículo</span><span class="t-txt">Título, secciones y fórmulas con márgenes de A4.</span></button>
+<button type="button" class="tarjeta plantilla" data-template="exercises"><span class="t-ilus t-amarillo"><svg viewBox="0 0 200 150" aria-hidden="true" focusable="false"><rect x="48" y="14" width="100" height="124" rx="8" fill="#fffaf8" stroke="#2e202c" stroke-width="3.5"/><g font-family="Georgia,serif" font-weight="700" font-size="16" fill="#2e202c"><text x="62" y="46">1.</text><text x="62" y="84">2.</text><text x="62" y="122">3.</text></g><path d="M82 41h52M82 51h38M82 79h52M82 89h30M82 117h48" stroke="#a08a98" stroke-width="3" stroke-linecap="round"/><g class="salta"><circle cx="160" cy="44" r="16" fill="#2f7d74" stroke="#2e202c" stroke-width="3"/><path d="m152 44 6 6 11-12" stroke="#fffaf8" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span><span class="t-tit">Hoja de ejercicios</span><span class="t-txt">Entorno «ejercicio» numerado y soluciones.</span></button>
+<button type="button" class="tarjeta plantilla" data-template="beamer"><span class="t-ilus t-verde"><svg viewBox="0 0 200 150" aria-hidden="true" focusable="false"><path d="m78 104-12 38m56-38 12 38m-34-38v38" stroke="#2e202c" stroke-width="4" stroke-linecap="round"/><rect x="40" y="18" width="120" height="86" rx="8" fill="#3c2338" stroke="#2e202c" stroke-width="3.5"/><path d="M54 36h56" stroke="#f0b429" stroke-width="5" stroke-linecap="round"/><rect x="58" y="70" width="12" height="22" fill="#f2a7bf"/><rect x="78" y="58" width="12" height="34" fill="#f0b429"/><rect x="98" y="50" width="12" height="42" fill="#8fd3c4"/><path d="M120 60h26M120 72h20" stroke="#ead9e2" stroke-width="3" stroke-linecap="round"/><g class="flota"><circle cx="170" cy="30" r="5" fill="#673358"/><path d="m150 50 20-20" stroke="#2e202c" stroke-width="3" stroke-linecap="round"/></g></svg></span><span class="t-tit">Presentación</span><span class="t-txt">Diapositivas beamer listas para proyectar en clase.</span></button>
+<button type="button" class="tarjeta plantilla t-blanco" data-template="empty"><span class="t-ilus t-lila"><svg viewBox="0 0 200 150" aria-hidden="true" focusable="false"><rect x="62" y="16" width="86" height="118" rx="8" fill="#fffaf8" stroke="#2e202c" stroke-width="3.5"/><path d="M88 80q7-6 14 0m6 0q7-6 14 0M98 96q7 4 14 0" stroke="#2e202c" stroke-width="3" fill="none" stroke-linecap="round"/><text class="zz" x="134" y="46" font-family="Georgia,serif" font-weight="700" font-size="20" fill="#673358">z</text><text class="zz zz-b" x="150" y="30" font-family="Georgia,serif" font-weight="700" font-size="15" fill="#673358">z</text><g class="flota"><path d="m40 40 4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#f0b429" stroke="#2e202c" stroke-width="2"/></g></svg></span><span class="t-tit">En blanco</span><span class="t-txt">Solo lo mínimo para que compile. El resto lo pones tú.</span></button>
+</div>
+<div class="car-puntos" role="group" aria-label="Ir a la plantilla"></div>
+</section>
+
 <section id="editor" aria-label="Editor de proyectos">
+<input type="hidden" id="template" value="article">
 <aside class="project-rail"><h2>Proyectos</h2>
-<label for="template">Plantilla para un proyecto nuevo</label>
-<select id="template"><option value="article">Artículo</option><option value="exercises">Hoja de ejercicios</option><option value="beamer">Presentación (beamer)</option><option value="empty">En blanco</option></select>
 <button id="new-project" class="secondary"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Nuevo proyecto</button>
 <label for="list">Proyectos guardados</label><select id="list"><option value="">Nuevo proyecto</option></select>
 <input id="filter" type="search" placeholder="Buscar proyecto" aria-label="Buscar proyecto" autocomplete="off">
@@ -20,5 +91,21 @@
 <div class="workspace"><section class="pane"><div class="pane-head"><label for="source">Código LaTeX</label><span id="stats" aria-live="off"></span></div>
 <div class="snippets" role="toolbar" aria-label="Insertar fragmentos"><button type="button" class="secondary chip" data-snippet="math">$x$</button><button type="button" class="secondary chip" data-snippet="equation">Ecuación</button><button type="button" class="secondary chip" data-snippet="align">align</button><button type="button" class="secondary chip" data-snippet="itemize">Lista</button><button type="button" class="secondary chip" data-snippet="enumerate">Numerada</button><button type="button" class="secondary chip" data-snippet="table">Tabla</button><button type="button" class="secondary chip" data-snippet="section">Sección</button><button type="button" class="secondary chip" data-snippet="frac">\frac</button></div>
 <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="keyboard-help"></textarea><p id="keyboard-help" class="hint">Tab sangra y Mayús+Tab quita sangría · Ctrl+/ comenta · Esc sale del editor. Se guarda un borrador en este navegador.</p></section>
-<section class="pane preview"><div class="pane-head"><h2>Vista previa <span id="stale" class="badge" hidden>Desactualizada</span></h2><a id="pdf" hidden download="documento.pdf">Descargar PDF</a></div><div class="paper" id="paper"><p id="preview-empty">Compila tu documento para ver el resultado aquí.</p><canvas id="preview" aria-label="Página del PDF" role="img" hidden></canvas></div><nav id="preview-nav" aria-label="Páginas del PDF" hidden><button class="secondary" id="prev-page"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m14 5-7 7 7 7"/></svg> Anterior</button><span id="page-count" role="status"></span><button class="secondary" id="zoom-out" aria-label="Alejar">−</button><button class="secondary" id="zoom-in" aria-label="Acercar">+</button><button class="secondary" id="next-page">Siguiente <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 5 7 7-7 7"/></svg></button></nav></section></div>
-<div id="status-box"><p id="status" role="status" aria-atomic="true"></p><ul id="errors" aria-label="Errores de compilación" hidden></ul><details id="log-box" hidden><summary>Registro completo</summary><pre id="log"></pre></details></div></section></main><script type="module" src="./app.js"></script></body></html>
+<section class="pane preview"><div class="pane-head"><h2>Vista previa <span id="stale" class="badge" hidden>Desactualizada</span></h2><a id="pdf" hidden download="documento.pdf">Descargar PDF</a></div><div class="paper" id="paper"><div id="preview-empty"><svg class="folio-vacio" viewBox="0 0 200 210" aria-hidden="true" focusable="false"><use href="#folio-duerme"/></svg><p>Folio está durmiendo. Pulsa Compilar o Ctrl+Intro para ver tu documento aquí.</p></div><canvas id="preview" aria-label="Página del PDF" role="img" hidden></canvas></div><nav id="preview-nav" aria-label="Páginas del PDF" hidden><button class="secondary" id="prev-page"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m14 5-7 7 7 7"/></svg> Anterior</button><span id="page-count" role="status"></span><button class="secondary" id="zoom-out" aria-label="Alejar">−</button><button class="secondary" id="zoom-in" aria-label="Acercar">+</button><button class="secondary" id="next-page">Siguiente <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 5 7 7-7 7"/></svg></button></nav></section></div>
+<div id="status-box"><div class="status-row"><svg class="folio-estado folio-ok" viewBox="0 0 200 210" aria-hidden="true" focusable="false"><use href="#folio-celebra"/></svg><svg class="folio-estado folio-error" viewBox="0 0 200 210" aria-hidden="true" focusable="false"><use href="#folio-lupa"/></svg><p id="status" role="status" aria-atomic="true"></p></div><ul id="errors" aria-label="Errores de compilación" hidden></ul><details id="log-box" hidden><summary>Registro completo</summary><pre id="log"></pre></details></div></section>
+
+<section id="trucos" class="carrusel" data-carrusel data-revela aria-roledescription="carrusel" aria-labelledby="trucos-title">
+<div class="car-cab"><div><h2 id="trucos-title">Trucos de Folio</h2><p class="car-sub">Lo que ya sabe hacer el editor, en cinco tarjetas.</p></div>
+<div class="car-nav"><button type="button" class="car-btn" data-car="prev" aria-label="Truco anterior"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="car-btn" data-car="next" aria-label="Truco siguiente"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+<div class="car-pista" tabindex="0" aria-label="Trucos">
+<article class="tarjeta truco truco-a"><svg viewBox="0 0 160 70" aria-hidden="true" focusable="false"><rect x="4" y="12" width="64" height="44" rx="8" fill="#fffaf8" stroke="#2e202c" stroke-width="3"/><rect x="4" y="12" width="64" height="38" rx="8" fill="#f6e4ea" stroke="#2e202c" stroke-width="3"/><text x="16" y="38" font-family="ui-monospace,monospace" font-weight="700" font-size="15" fill="#2e202c">Ctrl</text><text x="76" y="40" font-size="20" font-weight="700" fill="#2e202c">+</text><rect x="94" y="12" width="60" height="44" rx="8" fill="#fffaf8" stroke="#2e202c" stroke-width="3"/><rect x="94" y="12" width="60" height="38" rx="8" fill="#fdf0d0" stroke="#2e202c" stroke-width="3"/><path d="M136 24v12h-26m6-6-6 6 6 6" stroke="#2e202c" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Compila sin ratón</h3><p>Ctrl+Intro compila y Ctrl+S guarda. La vista previa mantiene la página en la que estabas.</p></article>
+<article class="tarjeta truco truco-b"><svg viewBox="0 0 160 70" aria-hidden="true" focusable="false"><rect x="6" y="8" width="148" height="54" rx="10" fill="#fffcfa" stroke="#2e202c" stroke-width="3"/><g font-family="ui-monospace,monospace" font-size="15" fill="#8a7783"><text x="18" y="32">% borrador</text><text x="18" y="52">% \section{}</text></g><g class="flota"><circle cx="138" cy="20" r="12" fill="#f0b429" stroke="#2e202c" stroke-width="2.5"/><path d="m134 27 8-14" stroke="#2e202c" stroke-width="3" stroke-linecap="round"/></g></svg><h3>Comenta de golpe</h3><p>Selecciona varias líneas y pulsa Ctrl+/ para comentarlas o descomentarlas.</p></article>
+<article class="tarjeta truco truco-c"><svg viewBox="0 0 160 70" aria-hidden="true" focusable="false"><rect x="6" y="14" width="44" height="26" rx="13" fill="#f6e4ea" stroke="#2e202c" stroke-width="3"/><rect x="58" y="14" width="56" height="26" rx="13" fill="#dcefea" stroke="#2e202c" stroke-width="3"/><g font-family="ui-monospace,monospace" font-weight="700" font-size="13" fill="#2e202c"><text x="17" y="32">$x$</text><text x="66" y="32">\frac</text></g><g class="salta"><rect x="122" y="14" width="32" height="26" rx="13" fill="#f0b429" stroke="#2e202c" stroke-width="3"/><path d="M138 21v12m-6-6h12" stroke="#2e202c" stroke-width="3" stroke-linecap="round"/></g><path d="M20 54h120" stroke="#c8b7c1" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 7"/></svg><h3>Fragmentos en un clic</h3><p>Ecuación, align, lista, tabla o fracción, insertados donde está el cursor.</p></article>
+<article class="tarjeta truco truco-a"><svg viewBox="0 0 160 70" aria-hidden="true" focusable="false"><rect x="40" y="6" width="80" height="58" rx="8" fill="#fffaf8" stroke="#2e202c" stroke-width="3"/><path d="M52 22h56M52 34h48M52 46h40" stroke="#c8b7c1" stroke-width="3" stroke-linecap="round"/><g class="flota" fill="none" stroke="#2f7d74" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M118 36a14 14 0 1 1-2-14"/><path d="m112 16 6 6-8 4"/></g></svg><h3>Nada se pierde</h3><p>Lo que no has guardado queda como borrador en el navegador y vuelve al abrir la página.</p></article>
+<article class="tarjeta truco truco-b"><svg viewBox="0 0 160 70" aria-hidden="true" focusable="false"><rect x="6" y="8" width="110" height="54" rx="10" fill="#fffcfa" stroke="#2e202c" stroke-width="3"/><g font-family="ui-monospace,monospace" font-size="13"><text x="16" y="30" fill="#8a7783">6</text><text x="16" y="50" font-weight="700" fill="#9b1c31">7</text></g><path d="M34 46h66" stroke="#f2a7bf" stroke-width="12" stroke-linecap="round"/><g class="busca"><circle cx="126" cy="30" r="16" fill="#dcefea" stroke="#2e202c" stroke-width="3.5"/><path d="m137 42 15 16" stroke="#673358" stroke-width="6" stroke-linecap="round"/></g></svg><h3>Errores en español</h3><p>Cada error trae su línea y una pista. «Ir a la línea» te lleva directo al fallo.</p></article>
+</div>
+<div class="car-puntos" role="group" aria-label="Ir al truco"></div>
+</section>
+</main>
+<footer class="pie"><p>LaTeX Studio · Hecho para tu red local</p></footer>
+<script type="module" src="./app.js"></script></body></html>

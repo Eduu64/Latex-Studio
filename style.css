@@ -105,3 +105,115 @@ button:not(:disabled):hover,.pane-head a:hover{background:#512546}
 #project-count{margin:0}
 @media(min-width:1100px){#status-box{grid-column:2;grid-row:2}}
 @media(max-width:1099px){#status-box{order:2}#filter{display:none}}
+
+/* Identidad: Folio, la hoja con gafas. Bordes de tinta, carruseles y animaciones suaves.
+   Dentro del editor no hay animaciones al escribir: solo cambia el aspecto. */
+:root{--ink:#2e202c;--sun:#f0b429;--teal:#2f7d74;--rosa:#f6e4ea;--plum:#3c2338}
+.sprites{position:absolute;inline-size:0;block-size:0;overflow:hidden}
+main{max-width:1280px}
+.mast{display:block;border-radius:0;margin:0;padding:0}
+.mast-in{max-width:1280px;margin:auto;padding:.7rem clamp(16px,3vw,40px);display:flex;align-items:center;gap:.9rem;flex-wrap:wrap}
+.mast-logo{inline-size:34px;block-size:42px;flex:none}
+.mast h1{font:700 clamp(1.5rem,3vw,1.9rem)/1 Georgia,"Times New Roman",serif;letter-spacing:-.02em}
+.mast-nav{display:flex;gap:.25rem;margin-left:auto;flex-wrap:wrap}
+.mast-nav a{background:none;color:#fff4fb;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.mast-nav a:hover{background:#ffffff1f}
+.mast .local{color:#f3dbe9}
+@media(max-width:640px){.mast-nav{order:3;margin:0;inline-size:100%}.mast .local{margin-left:auto}}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;align-items:center;padding:clamp(1.5rem,5vw,3.5rem) 0 1.5rem}
+.hero-tag{display:inline-block;margin:0 0 .9rem;padding:.2rem .8rem;border-radius:999px;background:var(--sun);color:var(--ink);font-weight:700;transform:rotate(-2deg)}
+.hero h2{margin:0;font:700 clamp(2.4rem,5.5vw,4rem)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.03em;text-wrap:balance}
+.hero-lead{margin:1.1rem 0 1.6rem;font-size:1.15rem;line-height:1.55;color:var(--muted);max-width:34em}
+.hero-actions{display:flex;gap:.75rem;flex-wrap:wrap}
+.btn{color:var(--on-accent);display:inline-flex;align-items:center;gap:.4rem;min-height:48px;padding:0 1.3rem;border-radius:12px;box-shadow:0 4px 0 var(--plum)}
+.btn:hover{background:#512546}
+.btn-line,.btn-line:hover{background:var(--panel);color:var(--ink);border:2px solid var(--ink);box-shadow:none}
+.btn-line:hover{background:var(--rosa)}
+.hero-art{position:relative;min-height:340px;display:grid;place-items:center}
+.blob{position:absolute;inset:20px 10px;border-radius:40% 60% 55% 45%/50% 45% 55% 50%;background:#ead9e2}
+.sym{position:absolute;font:700 2.6rem/1 Georgia,serif;color:var(--accent)}
+.s1{left:8%;top:12%}.s2{right:10%;top:6%;color:var(--teal)}.s3{left:4%;bottom:16%;color:var(--teal);font-size:3rem}
+.s4{right:3%;bottom:22%;font:600 1.5rem/1 ui-monospace,SFMono-Regular,Consolas,monospace}
+.hero-folio{position:relative;inline-size:min(300px,70vw);block-size:auto;aspect-ratio:200/220}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero-art{min-height:220px}.hero-folio{inline-size:180px}.s4{display:none}}
+
+/* Carruseles con scroll-snap nativo */
+.carrusel{padding:2rem 0;min-width:0}
+.car-cab{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.75rem 1.5rem;margin-bottom:1rem}
+.car-cab>div:first-child{flex:1 1 18rem}
+.car-cab h2{margin:0 0 .3rem;font:700 clamp(1.8rem,3.5vw,2.5rem)/1.05 Georgia,"Times New Roman",serif;letter-spacing:-.02em}
+.car-sub{margin:0;color:var(--muted)}
+.car-nav{display:flex;gap:.5rem}
+.car-btn{inline-size:48px;block-size:48px;padding:0;border-radius:50%;border:2px solid var(--ink);background:var(--panel);color:var(--ink);display:grid;place-items:center}
+.car-btn svg{inline-size:22px;block-size:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+button.car-btn:not(:disabled):hover{background:var(--sun);color:var(--ink)}
+.car-btn:disabled{opacity:.35;cursor:default}
+.carrusel.sin-scroll .car-nav,.carrusel.sin-scroll .car-puntos{visibility:hidden}
+.car-pista{display:grid;grid-auto-flow:column;grid-auto-columns:min(82%,300px);gap:1.25rem;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding:.4rem .25rem 1.1rem;scrollbar-width:none;border-radius:22px;--fi:0px;--fd:0px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fi),#000 calc(100% - var(--fd)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fi),#000 calc(100% - var(--fd)),transparent 100%)}
+.car-pista::-webkit-scrollbar{display:none}
+.car-pista.hay-izq{--fi:3.5rem}.car-pista.hay-der{--fd:3.5rem}
+.car-pista>*{scroll-snap-align:start}
+.car-puntos{display:flex;justify-content:center;gap:.1rem}
+.car-puntos button{inline-size:30px;block-size:30px;min-height:0;padding:0;border:0;background:none;display:grid;place-items:center}
+.car-puntos button::before{content:"";inline-size:8px;block-size:8px;border-radius:4px;background:var(--line);transition:inline-size .25s,background .25s}
+.car-puntos button[aria-current=true]::before{inline-size:24px;background:var(--ink)}
+.car-puntos button:not(:disabled):hover{background:none}
+
+.tarjeta{border:2px solid var(--ink);border-radius:22px;background:var(--panel);color:var(--text)}
+.plantilla{display:flex;flex-direction:column;gap:.55rem;padding:0 0 1.2rem;text-align:left;overflow:hidden;font-weight:400}
+button.plantilla:not(:disabled):hover{background:var(--panel)}
+.t-blanco,.t-blanco .t-ilus{border-style:dashed}
+.t-ilus{display:grid;place-items:center;block-size:170px;inline-size:100%;border-bottom:2px solid var(--ink)}
+.t-ilus svg{inline-size:200px;block-size:150px}
+.t-rosa{background:var(--rosa)}.t-amarillo{background:#fdf0d0}.t-verde{background:#dcefea}.t-lila{background:#efe9f6}
+.t-tit{padding:0 1.2rem;font:700 1.45rem/1.1 Georgia,"Times New Roman",serif}
+.t-txt{padding:0 1.2rem;color:var(--muted)}
+.truco{display:flex;flex-direction:column;gap:.7rem;padding:1.2rem;min-height:15rem;border-top-width:8px}
+.truco svg{inline-size:160px;block-size:70px}
+.truco h3{margin:0;font:700 1.35rem/1.15 Georgia,"Times New Roman",serif}
+.truco p{margin:0;color:var(--muted)}
+.truco-a{border-top-color:var(--accent)}.truco-b{border-top-color:var(--teal)}.truco-c{border-top-color:var(--sun)}
+
+/* Editor con bordes de tinta */
+#editor{scroll-margin-top:1rem;padding:1rem 0}
+.project-rail,.toolbar,.pane{border:2px solid var(--ink);border-radius:18px}
+.toolbar{background:var(--rosa)}
+.pane{box-shadow:0 5px 0 var(--ink)}
+#compile{box-shadow:0 3px 0 var(--ink);border-color:var(--ink)}
+#preview-empty{display:grid;justify-items:center;gap:.5rem;padding:2rem 1rem}
+#preview-empty p{margin:0;max-width:26ch;color:var(--muted)}
+.folio-vacio{inline-size:150px;block-size:158px}
+
+/* Folio reacciona al resultado de la compilación */
+.status-row{display:flex;align-items:center;gap:.6rem}
+.status-row #status{flex:1;min-inline-size:0}
+.folio-estado{display:none;flex:none;inline-size:64px;block-size:68px}
+#status-box[data-folio=ok] .folio-ok,#status-box[data-folio=error] .folio-error{display:block}
+#status-box[data-folio=ok] #status:not(:empty){background:#dcefea;border-color:var(--teal);color:#1f5e57;font-weight:700}
+
+.pie{background:var(--plum);color:#f3dbe9;text-align:center;padding:1.5rem;margin-top:2rem}
+.pie p{margin:0}
+
+/* Movimiento: solo si la persona no ha pedido reducirlo. */
+@media (prefers-reduced-motion:no-preference){
+  .flota{animation:flota 6s ease-in-out infinite}.s2{animation-delay:-2s}.s3{animation-delay:-4s}.s4{animation-delay:-1s}
+  .saluda{transform-box:fill-box;transform-origin:0 100%;animation:saluda 1.4s ease-in-out infinite}
+  .ojo{transform-box:fill-box;transform-origin:center;animation:parpadea 4.5s infinite}
+  .zz{animation:zz 2.6s ease-in-out infinite}.zz-b{animation-delay:-1.3s}
+  .salta{animation:salta .9s cubic-bezier(.3,1.6,.5,1) infinite alternate}
+  .busca{transform-box:fill-box;transform-origin:20% 80%;animation:busca 2.2s ease-in-out infinite}
+  .tarjeta{transition:transform .2s ease,box-shadow .2s ease}
+  .tarjeta:hover{transform:translateY(-4px) rotate(-.5deg);box-shadow:0 16px 30px -18px var(--plum)}
+  .car-btn{transition:background .15s,transform .15s}.car-btn:active:not(:disabled){transform:scale(.9)}
+  [data-revela]{opacity:0;transform:translateY(36px)}
+  [data-revela].visto{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+  .folio-estado{animation:asoma .45s cubic-bezier(.3,1.6,.5,1)}
+}
+@keyframes flota{50%{transform:translateY(-12px) rotate(8deg)}}
+@keyframes saluda{50%{transform:rotate(-22deg)}}
+@keyframes parpadea{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}40%{opacity:1}100%{opacity:0;transform:translate(12px,-22px)}}
+@keyframes salta{to{transform:translateY(-8px)}}
+@keyframes busca{50%{transform:translate(-8px,4px) rotate(-8deg)}}
+@keyframes asoma{from{transform:translateY(12px) scale(.7);opacity:0}}

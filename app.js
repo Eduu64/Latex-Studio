@@ -62,8 +62,14 @@ async function api(path, data) {
   return r;
 }
 
-function setStatus(text) {
+// Folio reacciona en el mensaje de estado: "ok" celebra, "error" busca con la lupa.
+function setFolio(state) {
+  if (state) $("status-box").dataset.folio = state; else delete $("status-box").dataset.folio;
+}
+
+function setStatus(text, folio = "") {
   $("status").textContent = text;
+  setFolio(folio);
   if (text) { $("errors").hidden = $("log-box").hidden = true; }
 }
 
@@ -192,6 +198,7 @@ function showErrors(log) {
   }
   if (!found.length && /Tiempo agotado/.test(log)) found.push({line: 0, text: "Tiempo agotado"});
   $("status").textContent = found.length ? "No se pudo compilar:" : "No se pudo compilar. Revisa el registro.";
+  setFolio("error");
   $("errors").replaceChildren(...found.slice(0, 5).map(({line, text}) => {
     const li = document.createElement("li");
     const hint = hints.find(([re]) => re.test(text))?.[1];
@@ -398,7 +405,7 @@ $("compile").onclick = () => action(async () => {
   $("pdf").href = url;
   $("pdf").download = fileName(".pdf");
   $("pdf").hidden = false;
-  setStatus("PDF listo.");
+  setStatus("PDF listo.", "ok");
   try {
     const {getDocument, GlobalWorkerOptions} = await import("./pdf.min.mjs");
     GlobalWorkerOptions.workerSrc = "./pdf.worker.min.mjs";
@@ -437,6 +444,69 @@ document.addEventListener("keydown", e => {
   if (e.key === "Enter" && !$("compile").disabled) { e.preventDefault(); $("compile").click(); }
   if (e.key.toLowerCase() === "s" && !$("save").disabled) { e.preventDefault(); $("save").click(); }
 });
+
+// ---------- Portada: plantillas, carruseles y aparición al hacer scroll ----------
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+for (const card of document.querySelectorAll("[data-template]")) {
+  card.addEventListener("click", () => {
+    $("template").value = card.dataset.template;
+    $("new-project").click();
+    $("editor").scrollIntoView({behavior: reducedMotion() ? "auto" : "smooth", block: "start"});
+  });
+}
+
+for (const el of document.querySelectorAll("[data-carrusel]")) {
+  const track = el.querySelector(".car-pista"), items = [...track.children];
+  const prev = el.querySelector("[data-car=prev]"), next = el.querySelector("[data-car=next]");
+  const dotsBox = el.querySelector(".car-puntos");
+  const dots = items.map((_, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("aria-label", "Ir a la " + (i + 1) + " de " + items.length);
+    b.onclick = () => go(i);
+    return b;
+  });
+  dotsBox.replaceChildren(...dots);
+  const offset = i => items[i].offsetLeft - items[0].offsetLeft;
+  const go = i => track.scrollTo({left: offset(Math.max(0, Math.min(items.length - 1, i))), behavior: reducedMotion() ? "auto" : "smooth"});
+  const current = () => {
+    const x = track.scrollLeft;
+    return items.reduce((m, _, i) => Math.abs(offset(i) - x) < Math.abs(offset(m) - x) ? i : m, 0);
+  };
+  const paint = () => {
+    const start = track.scrollLeft <= 4, end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    const i = end && !start ? items.length - 1 : current();
+    dots.forEach((d, j) => d.setAttribute("aria-current", String(i === j)));
+    prev.disabled = start;
+    next.disabled = end;
+    track.classList.toggle("hay-izq", !start);
+    track.classList.toggle("hay-der", !end);
+    el.classList.toggle("sin-scroll", track.scrollWidth <= track.clientWidth + 4);
+  };
+  prev.onclick = () => go(current() - 1);
+  next.onclick = () => go(current() + 1);
+  track.addEventListener("keydown", e => {
+    if (e.target !== track) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); go(current() + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(current() - 1); }
+  });
+  let frame = 0;
+  track.addEventListener("scroll", () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(paint); }, {passive: true});
+  window.addEventListener("resize", paint, {passive: true});
+  paint();
+}
+
+{
+  const hidden = [...document.querySelectorAll("[data-revela]")];
+  if (reducedMotion() || !("IntersectionObserver" in window)) hidden.forEach(e => e.classList.add("visto"));
+  else {
+    const watch = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add("visto"); watch.unobserve(e.target); }
+    }), {rootMargin: "0px 0px -6% 0px", threshold: 0.06});
+    hidden.forEach(e => watch.observe(e));
+  }
+}
 
 // ---------- Arranque ----------
 if (!restoreDraft()) $("source").value = templates.article;

@@ -18,7 +18,8 @@ Los proyectos viven en el volumen `projects`. Detén el editor antes de copiarlo
 
 ## Uso
 
-- **Plantillas**: artículo, hoja de ejercicios (con entorno `ejercicio` y soluciones), presentación beamer o documento en blanco. Se elige en la barra de proyectos antes de pulsar «Nuevo proyecto».
+- **Plantillas**: artículo, hoja de ejercicios (con entorno `ejercicio` y soluciones), presentación beamer o documento en blanco. Se eligen en el carrusel «¿Qué vas a escribir hoy?», que abre el editor con la plantilla; «Nuevo proyecto» repite la última elegida.
+- **Folio**: la mascota duerme en la vista previa hasta que compilas, celebra cuando el PDF sale bien y busca con una lupa cuando hay errores. Las animaciones de la portada, los carruseles y la aparición al hacer scroll se desactivan si el sistema pide reducir el movimiento; mientras escribes no hay ninguna.
 - **Atajos**: `Ctrl+S` guarda, `Ctrl+Intro` compila, `Tab`/`Mayús+Tab` sangran o quitan sangría a las líneas seleccionadas, `Ctrl+/` comenta o descomenta y `Intro` conserva la sangría.
 - **Errores**: tras un fallo se listan los errores con su línea y una pista en español; «Ir a la línea N» selecciona la línea en el editor. El registro completo queda desplegable.
 - **Vista previa**: se conserva mientras escribes (marcada como «Desactualizada»), mantiene la página al recompilar y admite zoom. Se dibuja a la resolución de la pantalla con un tope de memoria.
