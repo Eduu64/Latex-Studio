@@ -1,7 +1,10 @@
 FROM node:24-alpine AS pdf
 RUN npm install --prefix /vendor --ignore-scripts --omit=optional --no-audit --no-fund pdfjs-dist@6.5.438
 
-FROM python:3.13-slim-bookworm AS base
+FROM python:3.13-slim-trixie AS base
+# Parches de seguridad publicados después de la imagen base.
+# pip no se usa en ejecución.
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* && pip uninstall -y pip
 RUN groupadd -g 10001 studio && useradd -u 10001 -g studio -M studio && install -d -o studio -g studio /projects /ipc /cache
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1
