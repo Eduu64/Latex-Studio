@@ -12,6 +12,8 @@ FROM base AS worker
 RUN apt-get update && apt-get install -y --no-install-recommends \
       texlive-latex-base texlive-latex-recommended texlive-fonts-recommended texlive-lang-spanish texlive-pictures texlive-latex-extra texlive-science lmodern cm-super && rm -rf /var/lib/apt/lists/*
 COPY --chmod=644 worker.py .
+# Los .jar de TeX Live (utilidades pax) no se usan al compilar y arrastran CVE de Java.
+RUN find / -xdev -name '*.jar' -delete
 USER studio
 CMD ["python","worker.py"]
 FROM base AS editor
