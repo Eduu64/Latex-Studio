@@ -13,8 +13,9 @@ MAX_SOURCE = 256 * 1024
 MAX_PDF = 12 << 20
 MAX_PROJECTS = 100
 NAME = re.compile(r"[\w -]{1,80}")
-cacheable_assets = {"/style.css", "/app.js", "/pdf.min.mjs", "/pdf.worker.min.mjs"}
+cacheable_assets = {"/style.css", "/app.js", "/tema.js", "/pdf.min.mjs", "/pdf.worker.min.mjs"}
 assets = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+          "/tema.js": ("tema.js", "text/javascript"),
           "/style.css": ("style.css", "text/css"),
           "/pdf.min.mjs": ("pdf.min.mjs", "text/javascript"),
           "/pdf.worker.min.mjs": ("pdf.worker.min.mjs", "text/javascript")}

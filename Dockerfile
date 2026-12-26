@@ -17,7 +17,7 @@ RUN find / -xdev -name '*.jar' -delete
 USER studio
 CMD ["python","worker.py"]
 FROM base AS editor
-COPY --chmod=644 server.py index.html app.js style.css ./
+COPY --chmod=644 server.py index.html app.js tema.js style.css ./
 COPY --from=pdf --chmod=644 /vendor/node_modules/pdfjs-dist/build/pdf.min.mjs /vendor/node_modules/pdfjs-dist/build/pdf.worker.min.mjs ./
 USER studio
 CMD ["python","server.py"]

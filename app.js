@@ -77,17 +77,16 @@ function setStatus(text, folio = "") {
 
 function setDirty(value) {
   dirty = value;
-  $("save").classList.toggle("unsaved", value);
+  $("guardado").textContent = value ? "Sin guardar" : previous ? "Guardado" : "";
+  $("guardado").classList.toggle("pendiente", value);
   document.title = (value ? "• " : "") + "LaTeX Studio";
 }
 
 // ---------- Proyectos ----------
 async function list() {
   projects = await (await api("projects")).json();
-  $("list").replaceChildren(new Option("Nuevo proyecto", ""), ...projects.map(n => new Option(n, n)));
-  $("list").value = projects.includes(previous) ? previous : "";
   renderLinks();
-  $("project-count").textContent = projects.length + " de 100 proyectos";
+  $("project-count").textContent = projects.length ? projects.length + " de 100 proyectos" : "Aún no has guardado ningún proyecto.";
 }
 
 function renderLinks() {
@@ -95,10 +94,10 @@ function renderLinks() {
   $("project-links").replaceChildren(...projects.filter(n => n.toLowerCase().includes(term)).map(n => {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "secondary project-link";
+    b.className = "project-link";
     b.textContent = n;
     if (n === previous) b.setAttribute("aria-current", "true");
-    b.onclick = () => { $("list").value = n; $("list").dispatchEvent(new Event("change")); };
+    b.onclick = () => openProject(n);
     return b;
   }));
 }
@@ -107,6 +106,8 @@ function loadDocument(name, source) {
   $("name").value = name;
   $("source").value = source;
   previous = name;
+  $("source").scrollTop = 0;
+  $("source").setSelectionRange(0, 0);
   setDirty(false);
   clearDraft();
   clearPdf();
@@ -199,7 +200,7 @@ function showErrors(log) {
     if (bang || line) found.push({line: line ? +line[1] : 0, text: bang ? bang[1] : "Error de LaTeX"});
   }
   if (!found.length && /Tiempo agotado/.test(log)) found.push({line: 0, text: "Tiempo agotado"});
-  $("status").textContent = found.length ? "No se pudo compilar:" : "No se pudo compilar. Revisa el registro.";
+  $("status").textContent = found.length ? found.length === 1 ? "Hay un error:" : "Hay " + found.length + " errores:" : "No se pudo compilar. Revisa el registro.";
   setFolio("error");
   $("errors").replaceChildren(...found.slice(0, 5).map(({line, text}) => {
     const li = document.createElement("li");
@@ -207,16 +208,17 @@ function showErrors(log) {
     if (line) {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "secondary";
-      b.textContent = "Ir a la línea " + line;
+      b.textContent = "Línea " + line;
       b.onclick = () => goToLine(line);
       li.append(b, " ");
     }
     const msg = document.createElement("span");
-    msg.textContent = text + (hint ? " — " + hint : "");
+    msg.textContent = hint || text;
+    if (hint) msg.title = text;
     li.append(msg);
     return li;
   }));
+  markErrors(found.map(e => e.line));
   $("errors").hidden = !found.length;
   $("log").textContent = log;
   $("log-box").hidden = false;
@@ -227,12 +229,64 @@ function goToLine(n) {
   const lines = t.value.split("\n");
   const start = lines.slice(0, n - 1).reduce((s, l) => s + l.length + 1, 0);
   const end = start + (lines[n - 1]?.length ?? 0);
+  show("codigo");
   t.focus();
   t.setSelectionRange(start, end);
-  const lineHeight = parseFloat(getComputedStyle(t).lineHeight) || 20;
-  t.scrollTop = Math.max(0, (n - 4) * lineHeight);
+  t.scrollTop = Math.max(0, ($("lineas").children[n - 1]?.offsetTop ?? 0) - t.clientHeight / 3);
   updateStats();
 }
+
+// ---------- Coloreado y números de línea ----------
+// El textarea es el editor real; debajo hay una capa con el mismo texto coloreado.
+// Solo se rehacen las líneas que cambian, para que escribir vaya fluido en documentos largos.
+const TOKEN = /(\\%)|(%.*$)|(\$\$?(?:\\.|[^$\\])+\$\$?)|(\\(?:begin|end)\s*\{[^}]*\})|(\\(?:part|chapter|(?:sub){0,2}section|paragraph|title|caption)\*?)|(\\(?:[a-zA-Z@]+\*?|.))|([{}[\]&])/g;
+const KINDS = ["cmd", "com", "mat", "ent", "sec", "cmd", "sig"];
+let painted = [];
+function paintLine(text) {
+  const div = document.createElement("div");
+  let last = 0;
+  for (const m of text.matchAll(TOKEN)) {
+    if (m.index > last) div.append(text.slice(last, m.index));
+    const span = document.createElement("span");
+    span.className = KINDS[m.slice(1).findIndex(Boolean)];
+    span.textContent = m[0];
+    div.append(span);
+    last = m.index + m[0].length;
+  }
+  div.append(last < text.length ? text.slice(last) : last ? "" : "\u200b");
+  return div;
+}
+function paintSource() {
+  const lines = $("source").value.split("\n"), box = $("lineas");
+  let a = 0, b = 0;
+  const common = Math.min(lines.length, painted.length);
+  while (a < common && lines[a] === painted[a]) a++;
+  while (b < common - a && lines[lines.length - 1 - b] === painted[painted.length - 1 - b]) b++;
+  if (a < Math.max(lines.length, painted.length) || lines.length !== painted.length) {
+    const tail = box.children[painted.length - b] ?? null;
+    for (let i = painted.length - b - a; i > 0; i--) box.children[a].remove();
+    const fresh = document.createDocumentFragment();
+    for (const l of lines.slice(a, lines.length - b)) fresh.append(paintLine(l));
+    box.insertBefore(fresh, tail);
+    painted = lines;
+    $("editor").style.setProperty("--cifras", Math.max(2, String(lines.length).length));
+  }
+  syncScroll();
+}
+function syncScroll() {
+  $("lineas").style.transform = "translateY(" + -$("source").scrollTop + "px)";
+}
+function markErrors(numbers) {
+  for (const d of document.querySelectorAll("#lineas .mal")) d.classList.remove("mal");
+  for (const n of numbers) $("lineas").children[n - 1]?.classList.add("mal");
+}
+$("source").addEventListener("scroll", syncScroll, {passive: true});
+// La barra de desplazamiento resta ancho al texto: la capa debe partir las líneas igual.
+new ResizeObserver(() => {
+  const t = $("source");
+  $("editor").style.setProperty("--barra", t.offsetWidth - t.clientWidth + "px");
+  syncScroll();
+}).observe($("source"));
 
 // ---------- Editor ----------
 function updateStats() {
@@ -240,8 +294,8 @@ function updateStats() {
   const before = s.slice(0, t.selectionStart);
   const line = before.split("\n").length, col = before.length - before.lastIndexOf("\n");
   const bytes = new TextEncoder().encode(s).length;
-  $("stats").textContent = "Lín. " + line + ", col. " + col + " · " + s.split("\n").length + " líneas · " +
-    (bytes / 1024).toFixed(1) + " / 256 KiB";
+  $("stats").textContent = bytes > MAX_SOURCE * .8 ? (bytes / 1024).toFixed(0) + " de 256 KiB" : "Línea " + line + ", columna " + col;
+  paintSource();
   $("stats").classList.toggle("over", bytes > MAX_SOURCE);
 }
 
@@ -291,11 +345,12 @@ $("source").addEventListener("input", () => {
   updateStats();
   setDirty(true);
   scheduleDraft();
+  markErrors([]);
   if (pdf) $("stale").hidden = false; // la vista previa se conserva, pero se marca como antigua
 });
 $("name").addEventListener("input", () => { setDirty(true); scheduleDraft(); });
 
-document.querySelector(".snippets").addEventListener("click", e => {
+document.querySelector(".chips").addEventListener("click", e => {
   const key = e.target.closest("[data-snippet]")?.dataset.snippet;
   if (!key) return;
   const [before, after] = snippets[key];
@@ -321,19 +376,26 @@ async function action(fn) {
   }
 }
 
-$("new-project").onclick = () => action(async () => {
+const canUse = d => typeof d.showModal === "function";
+$("new-project").onclick = () => { closeProjects(); if (canUse($("plantillas"))) $("plantillas").showModal(); else newDocument("article"); };
+function newDocument(kind) {
   if (!confirmDiscard()) return;
-  loadDocument("", templates[$("template").value] || templates.article);
-  $("list").value = "";
+  loadDocument("", templates[kind] || templates.article);
+  show("codigo");
   $("name").focus();
-});
-
-$("list").onchange = () => action(async () => {
-  const n = $("list").value;
-  if (!confirmDiscard()) { $("list").value = previous; return; }
-  const src = n ? await (await api("open", {name: n})).text() : templates[$("template").value];
-  loadDocument(n, src);
-});
+}
+for (const card of document.querySelectorAll("[data-template]")) {
+  card.onclick = () => { $("plantillas").close(); newDocument(card.dataset.template); };
+}
+function openProject(n) {
+  closeProjects();
+  return action(async () => {
+    if (n === previous && !dirty) return;
+    if (!confirmDiscard()) return;
+    loadDocument(n, await (await api("open", {name: n})).text());
+    show("codigo");
+  });
+}
 
 $("filter").addEventListener("input", renderLinks);
 
@@ -346,7 +408,7 @@ $("save").onclick = () => action(async () => {
   setDirty(false);
   clearDraft();
   await list();
-  setStatus("Proyecto guardado.");
+  setStatus("Proyecto guardado.", "");
 });
 
 $("delete").onclick = () => action(async () => {
@@ -355,7 +417,7 @@ $("delete").onclick = () => action(async () => {
   if (!n || !projects.includes(n)) throw Error("Este proyecto aún no está guardado.");
   if (!confirm("¿Eliminar «" + n + "» del servidor? No se puede deshacer.")) return;
   await api("delete", {name: n});
-  loadDocument("", templates[$("template").value]);
+  loadDocument("", templates.article);
   await list();
   setStatus("Proyecto «" + n + "» eliminado.");
 });
@@ -408,6 +470,7 @@ $("compile").onclick = () => action(async () => {
   $("pdf").download = fileName(".pdf");
   $("pdf").hidden = false;
   setStatus("PDF listo.", "ok");
+  show("pdf");
   try {
     const {getDocument, GlobalWorkerOptions} = await import("./pdf.min.mjs");
     GlobalWorkerOptions.workerSrc = "./pdf.worker.min.mjs";
@@ -442,82 +505,74 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
 window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 
 document.addEventListener("keydown", e => {
-  if (!(e.ctrlKey || e.metaKey)) return;
+  if (!(e.ctrlKey || e.metaKey) || document.querySelector("dialog[open]")) return;
   if (e.key === "Enter" && !$("compile").disabled) { e.preventDefault(); $("compile").click(); }
   if (e.key.toLowerCase() === "s" && !$("save").disabled) { e.preventDefault(); $("save").click(); }
 });
 
-// ---------- Portada: plantillas, carruseles y aparición al hacer scroll ----------
-const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-for (const card of document.querySelectorAll("[data-template]")) {
-  card.addEventListener("click", () => {
-    $("template").value = card.dataset.template;
-    $("new-project").click();
-    $("editor").scrollIntoView({behavior: reducedMotion() ? "auto" : "smooth", block: "start"});
-  });
+// ---------- Paneles ----------
+const narrow = matchMedia("(max-width: 899px)");
+const store = {
+  get(k) { try { return localStorage.getItem("latex-studio:" + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem("latex-studio:" + k, v); } catch { /* bloqueado */ } },
+};
+// En pantallas estrechas se ve un panel cada vez; en anchas, los dos.
+function show(view) {
+  $("app").dataset.vista = view;
+  for (const b of document.querySelectorAll("[data-ver]")) b.setAttribute("aria-pressed", String(b.dataset.ver === view));
+  if (narrow.matches && view === "pdf") void renderPreview().catch(() => {});
 }
+for (const b of document.querySelectorAll("[data-ver]")) b.onclick = () => show(b.dataset.ver);
 
-for (const el of document.querySelectorAll("[data-carrusel]")) {
-  const track = el.querySelector(".car-pista"), items = [...track.children];
-  const prev = el.querySelector("[data-car=prev]"), next = el.querySelector("[data-car=next]");
-  const dotsBox = el.querySelector(".car-puntos");
-  // Paradas reales del scroll: si caben varias tarjetas, las últimas comparten la
-  // posición final. Hay un punto por parada, no por tarjeta, y se recalculan al redimensionar.
-  const stops = () => {
-    const max = Math.max(0, track.scrollWidth - track.clientWidth), out = [];
-    for (const it of items) {
-      const x = Math.min(max, it.offsetLeft - items[0].offsetLeft);
-      if (!out.length || x - out.at(-1) > 4) out.push(x);
-    }
-    if (max - out.at(-1) > 4) out.push(max);
-    return out;
-  };
-  const go = i => { const s = stops(); track.scrollTo({left: s[Math.max(0, Math.min(s.length - 1, i))], behavior: reducedMotion() ? "auto" : "smooth"}); };
-  const current = () => {
-    const s = stops(), x = track.scrollLeft;
-    return s.reduce((m, v, i) => Math.abs(v - x) < Math.abs(s[m] - x) ? i : m, 0);
-  };
-  const paint = () => {
-    const s = stops(), start = track.scrollLeft <= 4, end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
-    if (dotsBox.children.length !== s.length) dotsBox.replaceChildren(...s.map((_, i) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.setAttribute("aria-label", "Ir a la posición " + (i + 1) + " de " + s.length);
-      b.onclick = () => go(i);
-      return b;
-    }));
-    const i = current();
-    [...dotsBox.children].forEach((d, j) => d.setAttribute("aria-current", String(i === j)));
-    prev.disabled = start;
-    next.disabled = end;
-    track.classList.toggle("hay-izq", !start);
-    track.classList.toggle("hay-der", !end);
-    el.classList.toggle("sin-scroll", track.scrollWidth <= track.clientWidth + 4);
-  };
-  prev.onclick = () => go(current() - 1);
-  next.onclick = () => go(current() + 1);
-  track.addEventListener("keydown", e => {
-    if (e.target !== track) return;
-    if (e.key === "ArrowRight") { e.preventDefault(); go(current() + 1); }
-    if (e.key === "ArrowLeft") { e.preventDefault(); go(current() - 1); }
-  });
-  let frame = 0;
-  track.addEventListener("scroll", () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(paint); }, {passive: true});
-  window.addEventListener("resize", paint, {passive: true});
-  paint();
+function setProjects(open) {
+  $("app").classList.toggle("con-lateral", open);
+  $("ver-proyectos").setAttribute("aria-expanded", String(open));
 }
+function closeProjects() { if (narrow.matches) setProjects(false); }
+$("ver-proyectos").onclick = () => {
+  const open = !$("app").classList.contains("con-lateral");
+  setProjects(open);
+  if (!narrow.matches) { store.set("lateral", open ? "1" : "0"); void renderPreview().catch(() => {}); }
+  else if (open) $("new-project").focus();
+};
+$("velo").onclick = () => setProjects(false);
+$("lateral").addEventListener("keydown", e => { if (e.key === "Escape" && narrow.matches) { setProjects(false); $("ver-proyectos").focus(); } });
+const placeProjects = () => setProjects(!narrow.matches && store.get("lateral") !== "0");
+narrow.addEventListener("change", placeProjects);
+placeProjects();
 
-{
-  const hidden = [...document.querySelectorAll("[data-revela]")];
-  if (reducedMotion() || !("IntersectionObserver" in window)) hidden.forEach(e => e.classList.add("visto"));
-  else {
-    const watch = new IntersectionObserver(entries => entries.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add("visto"); watch.unobserve(e.target); }
-    }), {rootMargin: "0px 0px -6% 0px", threshold: 0.06});
-    hidden.forEach(e => watch.observe(e));
-  }
+let split = 50;
+function setSplit(value) {
+  split = Math.max(25, Math.min(75, value));
+  $("mesa").style.setProperty("--parte", split + "%");
+  $("divisor").setAttribute("aria-valuenow", Math.round(split));
 }
+function endSplit() { store.set("parte", split.toFixed(1)); void renderPreview().catch(() => {}); }
+setSplit(parseFloat(store.get("parte")) || 50);
+$("divisor").addEventListener("pointerdown", e => {
+  e.preventDefault();
+  $("divisor").setPointerCapture(e.pointerId);
+  const box = $("mesa").getBoundingClientRect();
+  const move = m => setSplit((m.clientX - box.left) / box.width * 100);
+  $("divisor").addEventListener("pointermove", move);
+  $("divisor").addEventListener("lostpointercapture", () => { $("divisor").removeEventListener("pointermove", move); endSplit(); }, {once: true});
+});
+$("divisor").addEventListener("keydown", e => {
+  const step = {ArrowLeft: -3, ArrowRight: 3}[e.key];
+  if (step) { e.preventDefault(); setSplit(split + step); endSplit(); }
+});
+$("divisor").addEventListener("dblclick", () => { setSplit(50); endSplit(); });
+
+// ---------- Diálogos y menú ----------
+$("ver-atajos").onclick = () => { closeMenu(); $("atajos").showModal?.(); };
+for (const d of document.querySelectorAll("dialog")) {
+  d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-cerrar]")) d.close(); });
+}
+const menu = document.querySelector(".more");
+function closeMenu() { menu.open = false; }
+document.addEventListener("click", e => { if (menu.open && !menu.contains(e.target)) closeMenu(); });
+menu.addEventListener("keydown", e => { if (e.key === "Escape") { closeMenu(); menu.querySelector("summary").focus(); } });
+$("homelab").href = "https://" + location.hostname + "/";
 
 // ---------- Arranque ----------
 if (!restoreDraft()) $("source").value = templates.article;
